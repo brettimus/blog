@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Screenshot utility for visual inspection of Astro pages
+ * Screenshot utility for visual inspection of blog pages
  *
  * Usage:
  *   bun scripts/screenshot.ts [routes...]
@@ -15,26 +15,28 @@
  *   --output=DIR    Output directory (default: /tmp/screenshots)
  */
 
-import { chromium } from '@playwright/test';
-import { mkdir } from 'fs/promises';
-import { join } from 'path';
-import { createConnection } from 'net';
+import { chromium } from "@playwright/test";
+import { mkdir } from "fs/promises";
+import { join } from "path";
+import { createConnection } from "net";
 
-const DEFAULT_OUTPUT = '/tmp/screenshots';
-const PORT_RANGE = [8007, 8008, 8009, 4321, 4322, 4323, 3000, 3001, 5173, 5174];
+const DEFAULT_OUTPUT = "/tmp/screenshots";
+const PORT_RANGE = [
+  8007, 8787, 8008, 8009, 4321, 4322, 4323, 3000, 3001, 5173, 5174,
+];
 
 // Main routes to capture with --all
-const ALL_ROUTES = ['/', '/blog', '/about'];
+const ALL_ROUTES = ["/", "/blog", "/about"];
 
-async function findAstroPort() {
-  // First pass: look for this specific blog (blog.boots.lol or Brett Beutell)
+async function findBlogPort() {
+  // First pass: look for this specific blog (boots.lol or Brett Beutell)
   for (const port of PORT_RANGE) {
     const isOpen = await checkPort(port);
     if (isOpen) {
       try {
         const response = await fetch(`http://localhost:${port}/`);
         const text = await response.text();
-        if (text.includes('blog.boots.lol') || text.includes('Brett Beutell')) {
+        if (text.includes("boots.lol") || text.includes("Brett Beutell")) {
           return port;
         }
       } catch {
@@ -43,38 +45,22 @@ async function findAstroPort() {
     }
   }
 
-  // Second pass: fall back to any HTML server (less reliable)
-  for (const port of PORT_RANGE) {
-    const isOpen = await checkPort(port);
-    if (isOpen) {
-      try {
-        const response = await fetch(`http://localhost:${port}/`);
-        const text = await response.text();
-        if (text.includes('<!DOCTYPE html>') || text.includes('<html')) {
-          console.log(`Warning: Found HTML server on port ${port} but could not confirm it's the blog`);
-          return port;
-        }
-      } catch {
-        // Not a web server, continue
-      }
-    }
-  }
   return null;
 }
 
 function checkPort(port: number): Promise<boolean> {
   return new Promise((resolve) => {
-    const socket = createConnection({ port, host: 'localhost' });
+    const socket = createConnection({ port, host: "localhost" });
     socket.setTimeout(500);
-    socket.on('connect', () => {
+    socket.on("connect", () => {
       socket.destroy();
       resolve(true);
     });
-    socket.on('timeout', () => {
+    socket.on("timeout", () => {
       socket.destroy();
       resolve(false);
     });
-    socket.on('error', () => {
+    socket.on("error", () => {
       resolve(false);
     });
   });
@@ -97,32 +83,34 @@ async function parseArgs(): Promise<Options> {
   };
 
   for (const arg of args) {
-    if (arg === '--all') {
+    if (arg === "--all") {
       options.routes.push(...ALL_ROUTES);
-    } else if (arg === '--mobile') {
+    } else if (arg === "--mobile") {
       options.mobile = true;
-    } else if (arg.startsWith('--port=')) {
-      options.port = parseInt(arg.split('=')[1], 10);
-    } else if (arg.startsWith('--output=')) {
-      options.output = arg.split('=')[1];
-    } else if (arg.startsWith('/') || arg === '') {
-      options.routes.push(arg || '/');
+    } else if (arg.startsWith("--port=")) {
+      options.port = parseInt(arg.slice(arg.indexOf("=") + 1), 10);
+    } else if (arg.startsWith("--output=")) {
+      options.output = arg.slice(arg.indexOf("=") + 1);
+    } else if (arg.startsWith("/") || arg === "") {
+      options.routes.push(arg || "/");
     }
   }
 
   // Auto-detect port if not specified
   if (options.port === null) {
-    console.log('Auto-detecting dev server port...');
-    options.port = await findAstroPort();
+    console.log("Auto-detecting dev server port...");
+    options.port = await findBlogPort();
     if (options.port === null) {
-      throw new Error('Could not find running Astro dev server. Start it with `bun run dev`');
+      throw new Error(
+        "Could not find running blog server. Start it with `bun run dev`",
+      );
     }
     console.log(`Found dev server on port ${options.port}`);
   }
 
   // Default to homepage if no routes specified
   if (options.routes.length === 0) {
-    options.routes.push('/');
+    options.routes.push("/");
   }
 
   // Dedupe routes
@@ -132,8 +120,8 @@ async function parseArgs(): Promise<Options> {
 }
 
 function routeToFilename(route: string): string {
-  if (route === '/') return 'home';
-  return route.slice(1).replace(/\//g, '-');
+  if (route === "/") return "home";
+  return route.slice(1).replace(/\//g, "-");
 }
 
 interface Result {
@@ -144,10 +132,12 @@ interface Result {
   success: boolean;
 }
 
-async function captureScreenshots(options: Options): Promise<{ outputDir: string; results: Result[] }> {
+async function captureScreenshots(
+  options: Options,
+): Promise<{ outputDir: string; results: Result[] }> {
   const { routes, port, mobile, output } = options;
   const baseUrl = `http://localhost:${port}`;
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const outputDir = join(output, timestamp);
 
   await mkdir(outputDir, { recursive: true });
@@ -168,11 +158,26 @@ async function captureScreenshots(options: Options): Promise<{ outputDir: string
       const filepath = join(outputDir, filename);
 
       try {
-        await desktopPage.goto(url, { waitUntil: 'networkidle', timeout: 10000 });
+        const response = await desktopPage.goto(url, {
+          waitUntil: "networkidle",
+          timeout: 10000,
+        });
+        if (!response?.ok())
+          throw new Error("Page failed: " + response?.status());
         await desktopPage.screenshot({ path: filepath, fullPage: true });
-        results.push({ route, viewport: 'desktop', path: filepath, success: true });
+        results.push({
+          route,
+          viewport: "desktop",
+          path: filepath,
+          success: true,
+        });
       } catch (err) {
-        results.push({ route, viewport: 'desktop', error: (err as Error).message, success: false });
+        results.push({
+          route,
+          viewport: "desktop",
+          error: (err as Error).message,
+          success: false,
+        });
       }
     }
 
@@ -192,11 +197,26 @@ async function captureScreenshots(options: Options): Promise<{ outputDir: string
         const filepath = join(outputDir, filename);
 
         try {
-          await mobilePage.goto(url, { waitUntil: 'networkidle', timeout: 10000 });
+          const response = await mobilePage.goto(url, {
+            waitUntil: "networkidle",
+            timeout: 10000,
+          });
+          if (!response?.ok())
+            throw new Error("Page failed: " + response?.status());
           await mobilePage.screenshot({ path: filepath, fullPage: true });
-          results.push({ route, viewport: 'mobile', path: filepath, success: true });
+          results.push({
+            route,
+            viewport: "mobile",
+            path: filepath,
+            success: true,
+          });
         } catch (err) {
-          results.push({ route, viewport: 'mobile', error: (err as Error).message, success: false });
+          results.push({
+            route,
+            viewport: "mobile",
+            error: (err as Error).message,
+            success: false,
+          });
         }
       }
 
@@ -213,10 +233,10 @@ async function main() {
   const options = await parseArgs();
 
   console.log(`Capturing screenshots...`);
-  console.log(`  Routes: ${options.routes.join(', ')}`);
+  console.log(`  Routes: ${options.routes.join(", ")}`);
   console.log(`  Port: ${options.port}`);
   console.log(`  Mobile: ${options.mobile}`);
-  console.log('');
+  console.log("");
 
   try {
     const { outputDir, results } = await captureScreenshots(options);
@@ -231,15 +251,16 @@ async function main() {
       }
     }
 
+    if (results.some((result) => !result.success)) process.exitCode = 1;
     // Output summary for easy parsing
-    console.log('\n--- SCREENSHOT PATHS ---');
+    console.log("\n--- SCREENSHOT PATHS ---");
     for (const result of results) {
       if (result.success) {
         console.log(result.path);
       }
     }
   } catch (err) {
-    console.error('Error:', (err as Error).message);
+    console.error("Error:", (err as Error).message);
     process.exit(1);
   }
 }
