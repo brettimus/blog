@@ -296,7 +296,7 @@ const albums: Album[] = [
     rows: [
       ["monachil", "umbrellas", "payphones"],
       ["shutters", "door"],
-      ["repair", "ramparts"],
+      ["repair", "steps"],
       ["paw", "flare"],
       ["green-dots"],
     ],
