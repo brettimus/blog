@@ -164,21 +164,11 @@ main.home {width:860px;padding:3rem 0 1rem}
 .home a:hover,footer .social-links a:hover {text-decoration-thickness:2px;color:inherit}
 .home section > h2 {display:flex;align-items:center;gap:1.2em;margin-bottom:2rem;font:600 .8rem var(--type);letter-spacing:.18em;text-transform:uppercase}
 .home section > h2::before,.home section > h2::after {content:"";flex:1;height:1px;background:currentColor;opacity:.28}
-.prints {display:grid;grid-template-columns:repeat(2,1fr);gap:2rem}
-.prints article {background:var(--print);padding:14px 14px 22px;box-shadow:0 2px 3px #10162022,0 12px 24px -8px #10162040;transform:rotate(-1.3deg);border-radius:3px}
-.prints article+article {transform:rotate(1.2deg)}
-.prints img {width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:1px}
-.prints a:first-child {display:block;text-decoration:none}
-.prints h3 {margin:1rem .5rem .4rem;font-size:clamp(1.4rem,3vw,1.85rem);letter-spacing:-.04em;font-weight:500}
-.prints h3 span {float:right;font:1.3rem var(--type)}
-.prints a:hover h3 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
-.prints p {margin:0 .5rem;line-height:1.45;font-size:1rem}
 footer {border:none;padding:1.5rem 1rem 3rem}
 .footer-content {display:flex;align-items:center;justify-content:space-between;max-width:860px}
 footer .social-links {margin:0}
 footer .social-links a {font-family:inherit}
 @media(max-width:680px){
-  .prints {grid-template-columns:1fr}
   main.home {width:420px;max-width:89%}
   .footer-content {flex-direction:column;gap:.7rem}
 }
@@ -224,7 +214,6 @@ html:has(#viewer[open]) {overflow:hidden}
 .negatives a:last-child:nth-child(3n+1) {grid-column:1/-1}
 .negatives a:last-child:nth-child(3n+1) img {aspect-ratio:auto}
 .negatives img[src="/film/ella-sm.webp"] {object-position:50% 37%}
-[data-shelf="night"] .prints img[src="/projects/stick.jpg"] {filter:brightness(.83) sepia(.1)}
 [data-shelf="night"] #room::after {
   height:23%;
   background:linear-gradient(transparent, color-mix(in srgb,var(--plaster) 12%,transparent) 25%,var(--plaster) 99%);

@@ -1,0 +1,11 @@
+.prints {display:grid;grid-template-columns:repeat(2,1fr);gap:2rem}
+.prints article {background:var(--print);padding:14px 14px 22px;box-shadow:0 2px 3px #10162022,0 12px 24px -8px #10162040;transform:rotate(-1.3deg);border-radius:3px}
+.prints article+article {transform:rotate(1.2deg)}
+.prints img {width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:1px}
+.prints a:first-child {display:block;text-decoration:none}
+.prints h3 {margin:1rem .5rem .4rem;font-size:clamp(1.4rem,3vw,1.85rem);letter-spacing:-.04em;font-weight:500}
+.prints h3 span {float:right;font:1.3rem var(--type)}
+.prints a:hover h3 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.prints p {margin:0 .5rem;line-height:1.45;font-size:1rem}
+@media(max-width:680px){.prints {grid-template-columns:1fr}}
+[data-shelf="night"] .prints img[src="/projects/stick.jpg"] {filter:brightness(.83) sepia(.1)}

@@ -23,6 +23,7 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
           {path === "/" && (
             <>
               <link rel="stylesheet" href="/shelf/home.css" />
+              <link rel="stylesheet" href="/shelf/projects.css" />
               <script
                 dangerouslySetInnerHTML={{
                   __html: `
