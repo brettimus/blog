@@ -49,23 +49,60 @@ try {
   async function visit(path: string) {
     assert((await page.goto(path))?.ok(), path);
     await page.locator("main").waitFor();
-    for (const target of ["/", "/blog", "/about"]) {
+    for (const target of [
+      "/",
+      path === "/" ? "#writing" : "/#writing",
+      path === "/" ? "#projects" : "/#projects",
+    ]) {
       assert(await page.locator(`nav a[href="${target}"]`).count(), target);
     }
     assert(
       await page.evaluate(() =>
-        Array.from(document.images).every((image) => image.naturalWidth > 0),
+        Array.from(
+          document.querySelectorAll<HTMLImageElement>(
+            "img[src]:not([loading=lazy])",
+          ),
+        ).every((image) => image.naturalWidth > 0),
       ),
       "Broken image on " + path,
     );
   }
-  for (const path of ["/", "/about", "/blog"]) {
-    await visit(path);
-    assert(
-      sitemap.includes(path + "/</loc>") || sitemap.includes(path + "</loc>"),
-      path,
-    );
+  await visit("/");
+  for (const id of ["writing", "projects", "intro"])
+    assert.equal(await page.locator("#" + id).count(), 1);
+  assert(sitemap.includes("/</loc>"));
+  assert(!sitemap.includes("/about/"));
+  const gallery = page.locator("#photography a");
+  const count = await gallery.count();
+  assert(count > 0);
+  for (const link of await gallery.all()) {
+    for (const src of [
+      await link.getAttribute("href"),
+      await link.locator("img").getAttribute("src"),
+    ]) {
+      assert(src);
+      const response = await page.request.get(src);
+      assert(
+        response.ok() &&
+          response.headers()["content-type"]?.startsWith("image/"),
+        src,
+      );
+    }
   }
+  await gallery.first().click();
+  const viewer = page.getByRole("dialog");
+  await viewer.waitFor({ timeout: 5000 });
+  assert.equal(
+    await viewer.locator("img").getAttribute("src"),
+    await gallery.first().evaluate((a) => (a as HTMLAnchorElement).href),
+  );
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(
+    await viewer.locator("output").textContent(),
+    count + " / " + count,
+  );
+  await page.keyboard.press("Escape");
+  assert(!(await viewer.isVisible()));
   const listing = await page.content();
   const dir = "src/content/blog";
   for await (const name of new Bun.Glob("**/*.{md,mdx}").scan(dir)) {

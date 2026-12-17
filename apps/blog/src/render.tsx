@@ -4,27 +4,11 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { SITE_DESCRIPTION, SITE_TITLE } from "./consts";
 import BlogPost from "./layouts/BlogPost";
-import About from "./pages/about";
 import Home from "./pages/index";
-import Blog from "./pages/blog/index";
 import type { Post } from "./posts";
 
-const about = {
-  title: "About",
-  description:
-    "About Brett Beutell - fullstack TypeScript engineer writing about AI and web development.",
-  pubDate: new Date("December 13 2024"),
-};
-
 export function renderPage(path: string, posts: Post[], post?: Post): string {
-  const metadata =
-    post ??
-    (path === "/about/"
-      ? about
-      : {
-          title: path === "/blog/" ? `Thoughts | ${SITE_TITLE}` : SITE_TITLE,
-          description: SITE_DESCRIPTION,
-        });
+  const metadata = post ?? { title: SITE_TITLE, description: SITE_DESCRIPTION };
   return (
     "<!doctype html>" +
     renderToStaticMarkup(
@@ -63,16 +47,8 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
                 <div dangerouslySetInnerHTML={{ __html: post.html }} />
               </BlogPost>
             </main>
-          ) : path === "/about/" ? (
-            <main>
-              <BlogPost {...about}>
-                <About />
-              </BlogPost>
-            </main>
-          ) : path === "/blog/" ? (
-            <Blog posts={posts} />
           ) : (
-            <Home posts={posts.slice(0, 5)} />
+            <Home posts={posts} />
           )}
           <Footer />
         </body>

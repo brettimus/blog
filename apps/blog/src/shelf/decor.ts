@@ -517,8 +517,8 @@ export function frame(map: T.Texture) {
   rail(13, 0, 22.375, Math.PI / 2);
 
   map.colorSpace = T.SRGBColorSpace;
-  map.repeat.x = 0.79;
-  map.offset.x = 0.105;
+  map.repeat.x = 0.96;
+  map.offset.x = 0.02;
   map.anisotropy = 4;
   part(
     g,

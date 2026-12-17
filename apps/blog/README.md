@@ -43,7 +43,7 @@ Run `bun run build` to replace apps/blog/dist. The build selects posts once for 
 
 Start with src/pages/index.tsx and src/styles/global.css. Shared components live in src/components.
 src/render.tsx assembles the document. src/build.ts lists the routes and generates XML.
-React renders static HTML at build time. The browser receives no application JavaScript.
+React renders static HTML at build time. The homepage uses a Three.js module for the shelf and a separate gallery script. Writing and Projects are sections on the homepage. Old section URLs redirect via public/_redirects.
 For interactive features, add a browser entry point with Bun.build and mount it only where needed.
 Consider a client router if several screens need shared state across navigations.
 
@@ -53,6 +53,6 @@ See the [design system](docs/DESIGN_SYSTEM.md) and [migration report](docs/MIGRA
 
 Run `bun run dev` here. The homepage loads Three.js through a separate browser bundle. The clock follows the visitor’s local time with a fixed daily light cycle. Select the time to scrub through a day. Local time clears the lamp override. The wall shader uses a canvas texture to suggest diffused window light. The room has no geographic or seasonal model.
 
-The model uses centimeters, Y up, Z toward the viewer. To rebuild the wood geometry, run `blender -b --factory-startup -P scripts/shelf.py` here. The checked-in GLB lets the site build without Blender. The props are in `src/shelf`. The bridge print is generated artwork inspired by Los Cahorros. The fallback still comes from a daytime render with navigation and controls hidden.
+The model uses centimeters, Y up, Z toward the viewer. To rebuild the wood geometry, run `blender -b --factory-startup -P scripts/shelf.py` here. The checked-in GLB lets the site build without Blender. The props are in `src/shelf`. The framed print is a scan from Monachil. It opens the On film gallery. Only publish the selected, metadata-free web copies in public/film. The fallback still comes from a daytime render with navigation and controls hidden.
 
-Use the same Blender command with `scripts/pentax.py` for the grip and focus sleeve. The wall lighting uses a grayscale occlusion pass from Blender Cycles. Run `blender -b --factory-startup -P scripts/bake.py -- /path/to/scene.glb` with a Y-up shelf scene in centimeters, without the wall or lights. Add `reference` after the path for a studio render. Without a GLB, the bake script uses simpler shapes. The runtime generates wood and plaster textures from seeded noise.
+Use the same Blender command with `scripts/pentax.py` for the grip and focus sleeve. Blender Cycles generates separate occlusion maps for the wall and three shelf surfaces. With the local server running, run `bun scripts/export-shelf.ts /path/to/scene.glb` in apps/blog. Set PORT if the server uses a port other than 8007. Run `blender -b --factory-startup -P scripts/bake.py -- /path/to/scene.glb` with a Y-up shelf scene in centimeters, without the wall or lights. Add `reference` after the path for a studio render. Without a GLB, the bake script uses simpler shapes. The runtime generates wood and plaster textures from seeded noise.

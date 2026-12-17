@@ -15,6 +15,13 @@ const server = Bun.serve({
   port: Number(process.env.PORT ?? 8007),
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (["/about", "/about/", "/blog", "/blog/"].includes(path))
+      return Response.redirect(
+        new URL(
+          path.startsWith("/about") ? "/#intro" : "/#writing",
+          request.url,
+        ),
+      );
     if (path === "/shelf.js")
       return new Response(await shelfBundle(), {
         headers: { "Content-Type": "text/javascript" },

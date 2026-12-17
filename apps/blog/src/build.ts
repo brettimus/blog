@@ -10,8 +10,7 @@ const route = (post: Post) => "/blog/" + post.id + "/";
 
 export function pages(posts: Post[]) {
   const output = new Map<string, string>();
-  for (const path of ["/", "/blog/", "/about/"])
-    output.set(path, renderPage(path, posts));
+  output.set("/", renderPage("/", posts));
   for (const post of posts)
     output.set(route(post), renderPage(route(post), posts, post));
   const urls = Array.from(

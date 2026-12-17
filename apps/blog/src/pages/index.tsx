@@ -1,3 +1,4 @@
+import Photography from "../components/Photography";
 import BookendLoader from "../components/BookendLoader";
 import NeonLink from "../components/NeonLink";
 
@@ -32,16 +33,21 @@ export default function Home({ posts }: { posts: Post[] }) {
         <BookendLoader />
         <canvas aria-hidden="true" />
         <nav>
-          <a href="/">boots.lol</a>
-          <NeonLink href="/blog" label="writing" />
+          <NeonLink href="/" label="boots.lol" />
+          <NeonLink href="#writing" label="writing" />
           <NeonLink href="#projects" label="projects" />
-          <NeonLink href="/about" label="about" />
         </nav>
         <div id="clock" hidden>
           <div id="panel" hidden>
             <input type="range" min="0" max="1439" aria-label="Time of day" />
-            <button id="reset">local time</button>
-            <button id="light">lamp</button>
+            <button
+              id="reset"
+              hidden
+              aria-label="Reset to local time"
+              title="Reset to local time"
+            >
+              ↺
+            </button>
           </div>
           <button id="time" aria-expanded="false" aria-controls="panel" />
         </div>
@@ -49,7 +55,7 @@ export default function Home({ posts }: { posts: Post[] }) {
       </section>
       <script type="module" src="/shelf.js" />
       <main className="home">
-        <section className="intro">
+        <section className="intro" id="intro">
           <h1>people call me boots</h1>
           <p>
             i work at a developer tooling startup (
@@ -86,9 +92,14 @@ export default function Home({ posts }: { posts: Post[] }) {
             })}
           </div>
         </section>
-        {posts.length > 0 && (
-          <section className="section">
-            <h2 className="section-title">Recent Posts</h2>
+        <Photography />
+        <section id="writing">
+          <h2>Writing</h2>
+          {posts.length === 0 ? (
+            <p>
+              nothing published yet. <a href="/rss.xml">follow along via RSS</a>
+            </p>
+          ) : (
             <ul className="post-list">
               {posts.map((post) => (
                 <li key={post.id} className="post-item">
@@ -101,11 +112,8 @@ export default function Home({ posts }: { posts: Post[] }) {
                 </li>
               ))}
             </ul>
-            <a href="/blog" className="view-all">
-              View all posts &rarr;
-            </a>
-          </section>
-        )}
+          )}
+        </section>
       </main>
     </>
   );

@@ -8,11 +8,11 @@ export default function Header({ path }: { path: string }) {
           <BootIcon size={28} className="boot-icon" />
         </a>
         <div className="nav-links">
-          <HeaderLink path={path} href="/blog">
-            Blog
+          <HeaderLink path={path} href="/#writing">
+            Writing
           </HeaderLink>
-          <HeaderLink path={path} href="/about">
-            About
+          <HeaderLink path={path} href="/#projects">
+            Projects
           </HeaderLink>
         </div>
       </nav>

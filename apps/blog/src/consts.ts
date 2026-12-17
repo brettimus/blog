@@ -3,4 +3,4 @@
 
 export const SITE_TITLE = "boots.lol";
 export const SITE_DESCRIPTION =
-  "Thoughts on AI, web development, and building software. By Brett Beutell.";
+  "Brett Beutell’s shelf of projects, writing, and film cameras.";

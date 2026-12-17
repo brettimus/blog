@@ -396,73 +396,82 @@ function camera(parts?: T.Group) {
     }
     return root;
   }
-  const lens = paint(512, 512, (c) => {
-    const g = c.createRadialGradient(255, 255, 1, 255, 255, 257);
-    [
-      "#040408",
-      "#09090f",
-      "#201b2b",
-      "#152427",
-      "#080811",
-      "#272434",
-      "#070707",
-    ].forEach((col, i) => g.addColorStop(i / 6, col));
-    c.fillStyle = g;
-    c.fillRect(0, 0, 512, 512);
+  // Worn anodised lip around the snap-on cap. Keep the wear broken
+  // into irregular arcs so it doesn't read as a chrome stripe.
+  const wear = paint(512, 512, (c) => {
     c.translate(256, 256);
-    c.rotate(-0.43);
-    for (const [a, b, r] of [
-      [-33, -133, 75],
-      [35, 96, 44],
-      [-89, -94, 32],
-    ]) {
-      const hi = c.createRadialGradient(a, b, 0, a, b, r);
-      hi.addColorStop(0, "#c9b0ff88");
-      hi.addColorStop(1, "#a1ffff00");
-      c.fillStyle = hi;
-      c.fillRect(a - r, b - r, 2 * r, 2 * r);
+    c.fillStyle = "#494849";
+    c.fillRect(-256, -256, 512, 512);
+    for (let i = 0; i < 650; i++) {
+      const a = rand() * Math.PI * 2;
+      c.beginPath();
+      c.arc(0, 0, 244 + rand() * 12, a, a + rand() ** 3 * 0.25);
+      c.lineWidth = 0.5 + rand() * 4;
+      c.strokeStyle = rand() < 0.45 ? "#cfc8ba" : "#292729";
+      c.stroke();
     }
-    c.fillStyle = "#ffffdd77";
-    c.fillRect(-84, -146, 35, 47);
-    c.fillRect(-44, -146, 11, 47);
   });
+  const rim = metal(0xffffff, 0.28, 0.41);
+  rim.map = wear;
   add(
-    new T.SphereGeometry(radius * 1.35, 48, 12, 0, Math.PI * 2, 0, 0.5).rotateX(
-      Math.PI / 2,
-    ),
-    new T.MeshPhysicalMaterial({
-      map: lens,
-      roughness: 0.17,
-      clearcoat: 1,
-      clearcoatRoughness: 0.09,
-    }),
+    new T.RingGeometry(radius * 0.91, radius * 0.96, 64),
+    rim,
     cx,
     cy,
-    f + len + 0.1 - radius * 1.35 * Math.cos(0.5),
+    f + len + 0.03,
   );
-  const print = paint(512, 512, (c) => {
+  ring(len + 0.31, 0.923, 0.55, graphite);
+  ring(len + 0.61, 0.905, 0.09, black);
+  const cap = paint(512, 512, (c) => {
     c.translate(256, 256);
-    c.font = "bold 19px Arial";
-    c.fillStyle = "#ebe8db";
+    const graphiteGrain = c.createRadialGradient(-74, -105, 10, 0, 0, 256);
+    graphiteGrain.addColorStop(0, "#292a2c");
+    graphiteGrain.addColorStop(0.94, "#191a1c");
+    graphiteGrain.addColorStop(1, "#111214");
+    c.fillStyle = graphiteGrain;
+    c.fillRect(-256, -256, 512, 512);
+    for (let i = 0; i < 24000; i++) {
+      c.fillStyle = rand() < 0.5 ? "#fff1" : "#0002";
+      c.fillRect(rand() * 512 - 256, rand() * 512 - 256, 1.8, 1.8);
+    }
+    c.save();
+    for (let i = 0; i < 80; i++) {
+      c.rotate(rand() * Math.PI * 2);
+      c.strokeStyle = rand() < 0.5 ? "#c6c2b82e" : "#13121577";
+      c.beginPath();
+      const y = rand() * 230;
+      c.moveTo(-50, y);
+      c.lineTo(-50 + rand() ** 3 * 110, y + rand() * 6);
+      c.stroke();
+    }
+    c.restore();
+    c.font = "bold 80px Helvetica,Arial";
     c.textAlign = "center";
-    const line = "SMC PENTAX 67    1:2.4    105mm";
-    c.rotate(-line.length * 0.043);
-    for (const letter of line) {
-      c.fillText(letter, 0, -181);
-      c.rotate(0.086);
+    c.fillStyle = "#121214";
+    c.fillText("PENTAX", 0, 34);
+    c.fillStyle = "#918f88";
+    c.fillText("PENTAX", 0, 29);
+    for (let i = 0; i < 240; i++) {
+      c.fillStyle = "#37353666";
+      c.fillRect(rand() * 315 - 157, rand() * 60 - 30, rand() * 6, rand() * 3);
     }
   });
+  const moulded = metal(0xffffff, 0.06, 0.61);
+  moulded.map = cap;
+  moulded.bumpMap = cap;
+  moulded.bumpScale = 0.018;
+  add(new T.CircleGeometry(radius * 0.85, 64), moulded, cx, cy, f + len + 0.67);
   add(
-    new T.PlaneGeometry(2 * radius, 2 * radius),
-    new T.MeshStandardMaterial({
-      map: print,
-      transparent: true,
-      depthWrite: false,
-    }),
+    new T.TorusGeometry(radius * 0.86, 0.067, 6, 64),
+    metal(0x414244),
     cx,
     cy,
-    f + len + 0.12,
-  ).castShadow = false;
+    f + len + 0.67,
+  );
+  for (const s of [-1, 1]) {
+    box(cx + s * 3.79, cy, f + len + 0.56, 0.61, 1.98, 0.47, rubber, 0.16);
+    box(cx + s * 3.8, cy, f + len + 0.71, 0.38, 1.68, 0.27, graphite, 0.11);
+  }
   return root;
 }
 

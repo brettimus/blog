@@ -79,3 +79,21 @@ if reference:
     window.data.color = (1,.81,.61)
     scene.render.filepath = '/tmp/boots-reference.png'
 bpy.ops.render.render(write_still=True)
+
+# Top-down indirect light for the three shelf boards. Each board is 100 x
+# 34 cm, centered 18 cm in front of the wall. Only the receiver is visible
+# to the camera. The complete scene still occludes the sky.
+if not reference and args:
+    wall.visible_camera = False
+    camera.rotation_euler = (0, 0, 0)
+    camera.data.ortho_scale = 100
+    scene.render.resolution_x = 800
+    scene.render.resolution_y = 272
+    bpy.ops.mesh.primitive_plane_add(size=101)
+    receiver = bpy.context.object
+    receiver.data.materials.append(matte((1,1,1)))
+    for height in (0,40,80):
+        receiver.location = (0,-18,height + .025)
+        camera.location = (0,-18,height + 160)
+        scene.render.filepath = os.path.abspath(f'public/shelf/contact-{height}.png')
+        bpy.ops.render.render(write_still=True)

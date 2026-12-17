@@ -26,7 +26,7 @@ const PORT_RANGE = [
 ];
 
 // Main routes to capture with --all
-const ALL_ROUTES = ["/", "/blog", "/about"];
+const ALL_ROUTES = ["/", "/#writing", "/#projects"];
 
 async function findBlogPort() {
   // First pass: look for this specific blog (boots.lol or Brett Beutell)

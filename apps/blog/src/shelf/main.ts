@@ -1,3 +1,4 @@
+import { film } from "./film";
 import { finishWood } from "./materials";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -27,7 +28,7 @@ async function start() {
   const env = new T.PMREMGenerator(renderer);
   scene.environment = env.fromScene(new RoomEnvironment()).texture;
   env.dispose();
-  const [{ scene: model }, art, photo, medium, wallAO, haas] =
+  const [{ scene: model }, art, photo, medium, wallAO, haas, contacts] =
     await Promise.all([
       new GLTFLoader().loadAsync("/shelf/pi.glb"),
       new T.ImageLoader().loadAsync("/shelf/games.jpg"),
@@ -35,35 +36,16 @@ async function start() {
       pentax(),
       new T.ImageLoader().loadAsync("/shelf/ao.png"),
       new T.TextureLoader().loadAsync("/shelf/haas.jpg"),
+      Promise.all(
+        [0, 40, 80].map((h) =>
+          new T.TextureLoader().loadAsync(`/shelf/contact-${h}.png`),
+        ),
+      ),
     ]);
-  finishWood(model);
+  finishWood(model, contacts);
   scene.add(model);
-  const ao = document.createElement("canvas");
-  ao.width = ao.height = 128;
-  const ctx = ao.getContext("2d")!;
-  const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 64);
-  grad.addColorStop(0, "#190500df");
-  grad.addColorStop(1, "#19050000");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 128, 128);
-  const shadow = new T.MeshBasicMaterial({
-    map: new T.CanvasTexture(ao),
-    transparent: true,
-    depthWrite: false,
-  });
   function place(group: T.Group, x: number, y: number, z: number) {
     group.position.set(x, y, z);
-    const size = new T.Box3().setFromObject(group).getSize(new T.Vector3());
-    const patch = new T.Mesh(
-      new T.PlaneGeometry(
-        Math.min(100 - 2 * Math.abs(x), size.x * 1.35),
-        Math.min(2 * (35 - z), size.z * 1.6),
-      ),
-      shadow,
-    );
-    patch.rotation.x = -Math.PI / 2;
-    patch.position.set(x, y + 0.04, z);
-    scene.add(patch);
     scene.add(group);
     return group;
   }
@@ -90,11 +72,15 @@ async function start() {
   // Match the M6 body width (13.86 cm), keeping the lens circular.
   m6.scale.setScalar(13.86 / 15.8);
   place(m6, 0, 0, 26).rotation.y = -0.075;
+  place(film("Portra", 0.25), -11.1, 0, 27);
+  place(film("Gold", 0.64, true), -15.55, 0, 30);
+  place(film("CineStill", -0.22), 10.6, 0, 24);
   place(loon(), 21.5, 0, 25).rotation.y = 0.37;
   place(bamboo(), 38, 0, 16);
-  place(frame(photo), 14.4, 0, 9).rotation.y = -0.08;
+  const printFrame = place(frame(photo), 14.4, 0, 9);
+  printFrame.rotation.y = -0.08;
   scene.traverse((o) => {
-    if (o instanceof T.Mesh && o.material !== shadow && !o.material.transparent)
+    if (o instanceof T.Mesh && !o.material.transparent)
       o.castShadow = o.receiveShadow = true;
   });
   const illuminate = lighting(scene, wallAO);
@@ -172,13 +158,18 @@ async function start() {
     on = false;
   function update() {
     const now = new Date();
-    if (local) slider.value = String(now.getHours() * 60 + now.getMinutes());
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    panel.style.setProperty(
+      "--local-position",
+      String(minutes / Number(slider.max)),
+    );
+    if (local) slider.valueAsNumber = minutes;
     const m = slider.valueAsNumber,
       h = m / 60;
     on = override ?? (h < 6.5 || h >= 18.5);
     renderer.shadowMap.needsUpdate = true;
     const day = illuminate(h, on);
-    scene.environmentIntensity = 0.07 + day * 0.26;
+    scene.environmentIntensity = 0.085 + day * 0.245;
     const root = document.documentElement;
     root.style.setProperty("--daylight", String(day));
     root.dataset.shelf = day < 0.4 ? "night" : "day";
@@ -190,22 +181,44 @@ async function start() {
     const label = [Math.floor(h), m % 60]
       .map((n) => String(n).padStart(2, "0"))
       .join(":");
-    time.textContent =
-      (day > 0.5 ? "☀ " : "☾ ") + label + (local ? " · local" : "");
+    time.textContent = label;
+    time.setAttribute(
+      "aria-label",
+      `Adjust time, ${label}${local ? ", local time" : ""}`,
+    );
     slider.setAttribute("aria-valuetext", label);
-    el("light").textContent = on ? "lamp off" : "lamp on";
+    el("reset").hidden = local;
     schedule();
   }
+  const clock = el("clock");
+  function expand(open: boolean) {
+    panel.hidden = !open;
+    time.setAttribute("aria-expanded", String(open));
+  }
   time.onclick = () => {
-    panel.hidden = !panel.hidden;
-    time.setAttribute("aria-expanded", String(!panel.hidden));
+    expand(!!panel.hidden);
+    if (!panel.hidden) slider.focus({ preventScroll: true });
   };
+  clock.onkeydown = (event) => {
+    if (event.key === "Escape") {
+      expand(false);
+      time.focus();
+    }
+  };
+  document.addEventListener("pointerdown", (event) => {
+    if (!clock.contains(event.target as Node)) expand(false);
+  });
+  clock.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !clock.contains(event.relatedTarget as Node))
+      expand(false);
+  });
   slider.oninput = () => {
     local = false;
     override = undefined;
     update();
   };
   el("reset").onclick = () => {
+    slider.focus({ preventScroll: true });
     local = true;
     override = undefined;
     update();
@@ -214,9 +227,8 @@ async function start() {
     override = !on;
     update();
   };
-  el("light").onclick = toggle;
   setInterval(() => {
-    if (local && !document.hidden) update();
+    if (!document.hidden) update();
   }, 60000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) update();
@@ -233,17 +245,18 @@ async function start() {
       ? interactive[targets.findIndex((target) => target === book)].o
       : ray.intersectObject(mushroom).length
         ? mushroom
-        : undefined;
+        : ray.intersectObject(printFrame).length
+          ? printFrame
+          : undefined;
     active = hit;
     canvas.style.cursor = hit ? "pointer" : "";
-    el("hint").hidden = !hit;
-    el("hint").textContent =
-      hit === mushroom
-        ? "Switch lamp"
-        : hit
-          ? links[hit.userData.postIndex].querySelector(".post-title")!
-              .textContent
-          : "";
+    const hint = el("hint");
+    hint.hidden = !book;
+    hint.textContent =
+      book && hit
+        ? links[hit.userData.postIndex].querySelector(".post-title")!
+            .textContent
+        : "";
     schedule();
   }
   canvas.onpointermove = pick;
@@ -256,6 +269,8 @@ async function start() {
   canvas.onclick = (e) => {
     pick(e);
     if (active === mushroom) toggle();
+    else if (active === printFrame)
+      document.querySelector<HTMLAnchorElement>("#photography a")?.click();
     else if (active) links[active.userData.postIndex].click();
   };
 

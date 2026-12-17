@@ -10,7 +10,9 @@ export default function HeaderLink({
   return (
     <a
       href={href}
-      className={path.startsWith(href + "/") ? "active" : undefined}
+      className={
+        href === "/#writing" && path.startsWith("/blog/") ? "active" : undefined
+      }
     >
       {children}
     </a>

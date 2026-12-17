@@ -48,5 +48,4 @@ RSS links and sitemap index referenced blog.boots.lol. That host did
 not resolve from the test network, so we could not verify a redirect.
 Use https://boots.lol for generated links. Keep the existing paths,
 including the trailing slash on article pages. Local Cloudflare preview
-redirects /blog and /about to their directory URLs. No live routing changes
-were made.
+redirects /blog to /#writing and /about to /#intro. The same rules apply to both URLs with a trailing slash.

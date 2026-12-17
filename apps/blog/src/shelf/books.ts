@@ -498,21 +498,59 @@ function game(
 
 export function games(image: HTMLImageElement) {
   const row = new T.Group();
-  // A small, warm-grey terminal as a stand-in for the work object.
+  // Aged ABS case with a recessed, curved phosphor display.
   const mac = new T.Group();
   mac.position.x = -38;
   mac.rotation.y = 0.095;
   row.add(mac);
-  block(mac, "#998a74", 16, 3, 14, 0, 1.5, 0, 0.65);
-  block(mac, "#d8cbb1", 17, 20, 16, 0, 12, 0, 0.85);
-  block(mac, "#a49580", 14.8, 11.8, 0.7, 0, 14, 8, 0.35);
-  block(mac, "#262824", 13.5, 10.6, 0.8, 0, 14, 8.2, 0.39);
+  block(mac, "#958670", 15.6, 2.45, 14, 0, 1.225, 0, 0.4);
+  block(mac, "#66584a", 16.25, 0.3, 15, 0, 2.35, 0);
+  const plastic = print(384, 480, (c) => {
+    const tint = c.createLinearGradient(0, 0, 180, 480);
+    tint.addColorStop(0, "#dfd2ba");
+    tint.addColorStop(0.82, "#d1c4aa");
+    tint.addColorStop(1, "#bfae93");
+    c.fillStyle = tint;
+    c.fillRect(0, 0, 384, 480);
+  });
+  const shell = block(
+    mac,
+    "#ffffff",
+    17,
+    19.65,
+    16,
+    0,
+    12.175,
+    0,
+    0.68,
+    plastic,
+  );
+  shell.material.bumpMap = plastic;
+  shell.material.bumpScale = 0.018;
+  block(mac, "#aa9b85", 14.8, 11.8, 0.34, 0, 14, 8, 0.17);
+  block(mac, "#554f43", 14.1, 11.25, 0.23, 0, 14, 8.15, 0.1);
+  block(mac, "#1c201d", 13.6, 10.8, 0.18, 0, 14, 8.25);
   const crt = print(384, 300, (c) => {
     const grad = c.createRadialGradient(170, 143, 10, 182, 156, 215);
     grad.addColorStop(0, "#374940");
     grad.addColorStop(1, "#0f1213");
+
+    // Window reflection and the dark phosphor margin inside the rubber seal.
+    c.fillStyle = "#131a18";
+    c.fillRect(0, 0, 384, 300);
+    c.beginPath();
+    c.roundRect(5, 5, 374, 290, 24);
+    c.clip();
     c.fillStyle = grad;
     c.fillRect(0, 0, 384, 300);
+    const sheen = c.createLinearGradient(0, 0, 225, 230);
+    sheen.addColorStop(0, "#d1ddc965");
+    sheen.addColorStop(0.48, "#d6f1e009");
+    sheen.addColorStop(1, "#fff0");
+    c.fillStyle = sheen;
+    c.fill(new Path2D("M0 0H330Q197 51 0 270Z"));
+    c.fillStyle = "#eaf4da24";
+    c.fill(new Path2D("M20 24Q35 13 93 16L78 25Q42 22 20 33Z"));
     c.shadowBlur = 22;
     c.shadowColor = "#8fffac";
     c.fillStyle = "#c6ffba";
@@ -522,16 +560,64 @@ export function games(image: HTMLImageElement) {
     c.fillStyle = "#0003";
     for (let y = 0; y < 300; y += 4) c.fillRect(0, y, 384, 1);
   });
-  const display = face(mac, crt, 12.8, 9.9, 0, 14, 8.6);
+  const glass = new T.PlaneGeometry(13.3, 10.45, 24, 18);
+  const vertices = glass.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i) / 6.65,
+      y = vertices.getY(i) / 5.225;
+    vertices.setZ(i, 0.52 * (1 - x * x) * (1 - y * y));
+  }
+  glass.computeVertexNormals();
+  const display = new T.Mesh(
+    glass,
+    new T.MeshStandardMaterial({ map: crt, roughness: 0.31 }),
+  );
+  display.position.set(0, 14, 8.36);
+  mac.add(display);
   display.material.emissiveMap = crt;
   display.material.emissive.set(0x99ffce);
   display.material.emissiveIntensity = 1.65;
   const spill = new T.PointLight(0x88ffb6, 48, 20);
-  spill.position.set(0, 11, 13);
+  spill.position.set(0, 6, 13);
   mac.add(spill);
 
-  block(mac, "#483f33", 6, 0.34, 0.2, 3.7, 6, 8);
-  block(mac, "#a55333", 1, 1, 0.25, -6, 5.6, 8);
+  const fascia = print(600, 180, (c) => {
+    c.fillStyle = "#d3c6ac";
+    c.fillRect(0, 0, 600, 180);
+    c.fillStyle = "#a89880";
+    c.fillRect(302, 70, 260, 22);
+    c.fillStyle = "#302e29";
+    c.fillRect(305, 71, 255, 15);
+    c.fillStyle = "#62594e";
+    c.fillRect(310, 82, 245, 4);
+    c.fillStyle = "#6a5d4f";
+    c.beginPath();
+    c.arc(554, 108, 4, 0, 2 * Math.PI);
+    c.fill();
+    c.fillStyle = "#ad9d85";
+    c.fillRect(28, 66, 52, 52);
+    ["#779759", "#eab644", "#d77831", "#a63f32", "#7f5385", "#458299"].forEach(
+      (color, i) => {
+        c.fillStyle = color;
+        c.fillRect(33, 71 + i * 7, 42, 7);
+      },
+    );
+    c.font = "bold 21px monospace";
+    c.fillStyle = "#665d52";
+    c.fillText("boots", 94, 101);
+  });
+  face(mac, fascia, 15.4, 4.62, 0, 5.25, 8);
+  const vents = print(480, 48, (c) => {
+    c.fillStyle = "#998973";
+    c.fillRect(0, 0, 480, 48);
+    for (let i = 0; i < 29; i++) {
+      c.fillStyle = "#42392e";
+      c.fillRect(11 + 16 * i, 5, 9, 38);
+      c.fillStyle = "#665a4d";
+      c.fillRect(11 + 16 * i, 15, 9, 28);
+    }
+  });
+  face(mac, vents, 13, 1.3, 0, 1.13, 7);
   game(image, row, "EVOLUTION: CLIMATE", "#318899", 2, 33, 8, -7, 0, 0.026);
   game(image, row, "DOMINION", "#7c9164", 1, 30, 7.4, -8.4, 8, -0.055);
   game(image, row, "CATAN", "#821f11", 0, 29.6, 7.8, -7, 15.4, 0.065);
@@ -540,6 +626,7 @@ export function games(image: HTMLImageElement) {
   cards.name = "SET";
   cards.position.set(-5.3, 23.2, 3.8);
   cards.rotation.y = -0.095;
+  cards.scale.setScalar(1.1);
   row.add(cards);
   block(cards, "#381944", 15.6, 0.38, 10.6, 0, 0.19, 0);
   block(cards, "#662984", 15.8, 3.41, 10.8, 0, 2.075, 0, 0.13);
@@ -550,18 +637,29 @@ export function games(image: HTMLImageElement) {
     purple.addColorStop(1, "#390e5a");
     c.fillStyle = purple;
     c.fillRect(0, 0, 790, 156);
+    // Printed block lettering with separate shaded side and bottom faces.
     c.save();
-    c.transform(1, 0, -0.17, 1, 0, 0);
-    c.font = "900 146px Helvetica,Arial";
+    c.font = "bold 84px Georgia, serif";
     c.textAlign = "center";
-    c.lineWidth = 7;
-    c.strokeStyle = "#331043";
-    c.strokeText("SET", 367, 131);
-    c.fillStyle = "#fffcee";
-    c.fillText("SET", 364, 126);
+    for (const [i, letter] of [..."SET"].entries()) {
+      c.save();
+      c.translate(188 + i * 101, 27);
+      c.fillStyle = "#280d39";
+      c.fillRect(14, 14, 87, 94);
+      c.fillStyle = "#9983aa";
+      c.fill(new Path2D("M86 0l12 11v94L86 94Z"));
+      c.fillStyle = "#59436f";
+      c.fill(new Path2D("M0 94h86l12 11H12Z"));
+      c.fillStyle = "#fff8df";
+      c.fillRect(0, 0, 86, 94);
+      c.fillStyle = "#421654";
+      c.fillText(letter, 43, 76);
+      c.restore();
+    }
     c.restore();
-    c.font = "bold 26px Arial";
-    c.fillText("®", 483, 41);
+    c.fillStyle = "#fff8df";
+    c.font = "bold 18px Arial";
+    c.fillText("®", 490, 38);
     const symbols = [
       "M0 -43L21 0 0 43 -21 0Z",
       "M-19 -24a19 19 0 0 1 38 0v48a19 19 0 0 1 -38 0Z",
@@ -597,25 +695,88 @@ export function games(image: HTMLImageElement) {
   board.rotation.x = -0.24;
   block(board, "#663a23", 30, 30, 1.45, 0, 15, 0, 0.24);
   const checks = print(768, 768, (c) => {
-    c.fillStyle = "#78452c";
-    c.fillRect(0, 0, 768, 768);
-    c.strokeStyle = "#dbb57c";
-    c.lineWidth = 3;
-    c.strokeRect(26, 26, 716, 716);
-    for (let i = 0; i < 8; i++)
-      for (let j = 0; j < 8; j++) {
-        c.fillStyle = (i + j) % 2 ? "#623820" : "#ebcb95";
-        c.fillRect(32 + 88 * i, 32 + 88 * j, 88, 88);
-      }
-    for (let x = 0; x < 768; x++) {
-      c.fillStyle = x % 3 ? "#421d1010" : "#fff7dd17";
-      c.fillRect(x, 0, 1, 768);
+    // Each veneer square gets a different cut. Alternate grain direction
+    // between the walnut and maple to catch light across the seams.
+    let seed = 217;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
-    c.fillStyle = "#35170799";
-    c.fillRect(383, 0, 3, 768);
+    function veneer(
+      x: number,
+      y: number,
+      size: number,
+      color: string,
+      horizontal: boolean,
+    ) {
+      c.save();
+      c.translate(x, y);
+      if (horizontal) {
+        c.translate(size, 0);
+        c.rotate(Math.PI / 2);
+      }
+      c.beginPath();
+      c.rect(0, 0, size, size);
+      c.clip();
+      c.fillStyle = color;
+      c.fillRect(0, 0, size, size);
+      const bend = random() * 12 - 6;
+      for (let i = -6; i < size + 6; i++) {
+        c.strokeStyle = random() < 0.5 ? "#fff0be" : "#341709";
+        c.globalAlpha = 0.02 + random() * 0.16;
+        c.lineWidth = random() * 1.7;
+        c.beginPath();
+        c.moveTo(i, 0);
+        c.bezierCurveTo(
+          i + bend,
+          size * 0.3,
+          i + Math.sin(i * 0.15) * 3,
+          size * 0.7,
+          i + bend * 0.7,
+          size,
+        );
+        c.stroke();
+      }
+      c.restore();
+    }
+    veneer(0, 0, 768, "#754327", true);
+    c.strokeStyle = "#d9af72";
+    c.lineWidth = 3;
+    c.strokeRect(38, 38, 692, 692);
+    c.font = "bold 19px Georgia";
+    c.fillStyle = "#edcf9f";
+    c.textAlign = "center";
+    for (let i = 0; i < 8; i++) {
+      const n = 90 + i * 84;
+      c.fillText("ABCDEFGH"[i], n, 753);
+      c.fillText(String(8 - i), 19, n + 7);
+      for (let j = 0; j < 8; j++) {
+        const dark = !!((i + j) % 2);
+        veneer(
+          48 + i * 84,
+          48 + j * 84,
+          84,
+          dark
+            ? ["#75422a", "#64351f", "#6e402b"][Math.floor(random() * 3)]
+            : ["#ebcc99", "#dabb8b", "#e2c197"][Math.floor(random() * 3)],
+          dark,
+        );
+      }
+    }
+    c.fillStyle = "#351707cc";
+    c.fillRect(382, 0, 4, 768);
+    c.fillStyle = "#ffe4a969";
+    c.fillRect(386, 0, 2, 768);
   });
-  face(board, checks, 29.5, 29.5, 0, 15, 0.73);
-  for (const x of [-9, 9]) block(board, "#ae8953", 2.4, 0.4, 1.3, x, 30, 0);
+  const varnish = face(board, checks, 29.5, 29.5, 0, 15, 0.73);
+  varnish.material.roughness = 0.42;
+  varnish.material.bumpMap = checks;
+  varnish.material.bumpScale = 0.014;
+  for (const x of [-9, 9]) {
+    const clasp = block(board, "#bf9252", 2.4, 0.4, 1.3, x, 30, 0);
+    clasp.material.metalness = 0.74;
+    clasp.material.roughness = 0.34;
+  }
   row.add(pieceBag());
   return row;
 }

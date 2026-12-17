@@ -57,19 +57,27 @@ function mahogany() {
       const u = x / width,
         v = y / height;
       const t = v + 0.021 * curl(u, v) + 0.004 * drift(u, v);
+      // Alternating ribbons in quarter-sawn mahogany follow the curl.
+      const figure = Math.sin(2 * Math.PI * (t * 13 + 0.38 * curl(u, v)));
       const bands = ribbon(u, t);
       const grain = fibre(u, t);
       const pits = Math.max(0, pores(u, t) - 0.42) * 1.8;
       const fleck = dust(u, v);
       const shade =
-        17 * bands + 11 * grain + 6 * drift(u, t) - 32 * pits + 5 * fleck;
+        9 * figure +
+        19 * bands +
+        13 * grain +
+        6 * drift(u, t) -
+        32 * pits +
+        5 * fleck;
       color.data[i] = 135 + shade;
       color.data[i + 1] = 60 + shade * 0.73;
       color.data[i + 2] = 36 + shade * 0.45;
       color.data[i + 3] = 255;
       // Three samples red for relief and green for roughness.
       finish.data[i] = 155 + grain * 23 + fleck * 9 - pits * 114;
-      finish.data[i + 1] = 90 + bands * 10 + grain * 8 + pits * 49;
+      finish.data[i + 1] =
+        91 - figure * 10 + bands * 12 + grain * 8 + pits * 49;
       finish.data[i + 3] = 255;
     }
   }
@@ -81,8 +89,9 @@ function mahogany() {
   });
 }
 
-export function finishWood(model: T.Group) {
+export function finishWood(model: T.Group, contacts: T.Texture[]) {
   const varnish = mahogany();
+  model.updateMatrixWorld(true);
   let index = 0;
   model.traverse((object) => {
     if (!(object instanceof T.Mesh)) return;
@@ -105,6 +114,25 @@ export function finishWood(model: T.Group) {
     }
     geometry.setAttribute("uv", uv);
     object.material = varnish;
+    if (plank) {
+      // Project each Blender pass onto the top. Do not wrap the shadow
+      // over the bullnose or apply it to the underside.
+      const point = new T.Vector3();
+      const contactUV = new T.BufferAttribute(new Float32Array(p.count * 2), 2);
+      const level = Math.round(object.getWorldPosition(point).y / 40);
+      for (let i = 0; i < p.count; i++) {
+        point.fromBufferAttribute(p, i).applyMatrix4(object.matrixWorld);
+        if (point.y >= level * 40 - 0.15)
+          contactUV.setXY(i, point.x / 100 + 0.5, (35 - point.z) / 34);
+        else contactUV.setXY(i, point.x / 100 + 0.5, 0);
+      }
+      geometry.setAttribute("uv1", contactUV);
+      const board = varnish.clone();
+      board.aoMap = contacts[level];
+      board.aoMap.channel = 1;
+      board.aoMapIntensity = 0.88;
+      object.material = board;
+    }
     index++;
   });
 }
