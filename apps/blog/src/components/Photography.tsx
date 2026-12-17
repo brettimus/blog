@@ -55,12 +55,19 @@ const photos = {
     width: 550,
     height: 449,
   },
-  palms: {
-    title: "Palms",
-    stock: "M6 · Lomo 400 · 2023",
-    alt: "Palm branches against blue sky and curved white ribs.",
-    width: 550,
-    height: 440,
+  ramparts: {
+    title: "Above the wall",
+    stock: "Mamiya 7 · LomoChrome Turquoise · Málaga · 2023",
+    alt: "People peek over a stone wall against an orange sky.",
+    width: 940,
+    height: 767,
+  },
+  blocks: {
+    title: "Málaga",
+    stock: "Mamiya 7 · LomoChrome Turquoise · 2023",
+    alt: "Apartment blocks rise above deep turquoise trees under a peach sky.",
+    width: 940,
+    height: 767,
   },
   "green-dots": {
     title: "Ella in green",
@@ -289,7 +296,7 @@ const albums: Album[] = [
     rows: [
       ["monachil", "umbrellas", "payphones"],
       ["shutters", "door"],
-      ["repair", "palms"],
+      ["repair", "ramparts"],
       ["paw", "flare"],
       ["green-dots"],
     ],
@@ -310,6 +317,7 @@ const albums: Album[] = [
     rows: [
       ["ochre", "climb", "monachil"],
       ["steps", "wind"],
+      ["blocks", "ramparts"],
       ["valley", "kiosk"],
     ],
   },
