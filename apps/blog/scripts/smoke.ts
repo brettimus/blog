@@ -77,12 +77,10 @@ try {
       title: string;
     };
     const path = "/blog/" + name.replace(/\.mdx?$/, "");
-    const visible = values.dev || !draft;
+    const visible = !draft;
     assert.equal(listing.includes(path), visible, path);
-    if (!values.dev) {
-      assert.equal(feed.includes(path), visible, "RSS " + path);
-      assert.equal(sitemap.includes(path), visible, "Sitemap " + path);
-    }
+    assert.equal(feed.includes(path), visible, "RSS " + path);
+    assert.equal(sitemap.includes(path), visible, "Sitemap " + path);
     if (visible) {
       await visit(path);
       assert.equal(

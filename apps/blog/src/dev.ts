@@ -2,10 +2,10 @@ import { shelfBundle } from "./bundle";
 import { pages } from "./build";
 import { readPosts } from "./posts";
 import { watch } from "node:fs";
-let output = pages(await readPosts(true));
+let output = pages(await readPosts());
 watch("src/content", { recursive: true }, async () => {
   try {
-    output = pages(await readPosts(true));
+    output = pages(await readPosts());
   } catch (error) {
     console.error(error);
   }

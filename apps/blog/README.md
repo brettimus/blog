@@ -9,7 +9,7 @@ bun run dev
 ```
 
 Open http://127.0.0.1:8007. Set PORT to change it. Refresh the browser after edits.
-The local server includes drafts. Run these checks from a second terminal.
+The local server excludes drafts. Run these checks from a second terminal.
 
 ```sh
 bun --filter brett-blog smoke --dev

@@ -179,7 +179,13 @@ async function start() {
     renderer.shadowMap.needsUpdate = true;
     const day = illuminate(h, on);
     scene.environmentIntensity = 0.07 + day * 0.26;
-    room.style.setProperty("--daylight", String(day));
+    const root = document.documentElement;
+    root.style.setProperty("--daylight", String(day));
+    root.dataset.shelf = day < 0.4 ? "night" : "day";
+    root.style.setProperty(
+      "--afternoon",
+      String(Math.max(0, Math.min(1, (h - 11) / 6))),
+    );
     room.style.color = day < 0.32 ? "#fff7e8" : "#27190f";
     const label = [Math.floor(h), m % 60]
       .map((n) => String(n).padStart(2, "0"))
