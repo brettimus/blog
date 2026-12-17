@@ -48,3 +48,11 @@ For interactive features, add a browser entry point with Bun.build and mount it 
 Consider a client router if several screens need shared state across navigations.
 
 See the [design system](docs/DESIGN_SYSTEM.md) and [migration report](docs/MIGRATION.md).
+
+## Shelf prototype
+
+Run `bun run dev` here. The homepage loads Three.js through a separate browser bundle. The clock follows the visitor’s local time with a fixed daily light cycle. Select the time to scrub through a day. Local time clears the lamp override. The wall shader uses a canvas texture to suggest diffused window light. The room has no geographic or seasonal model.
+
+The model uses centimeters, Y up, Z toward the viewer. To rebuild the wood geometry, run `blender -b --factory-startup -P scripts/shelf.py` here. The checked-in GLB lets the site build without Blender. The props are in `src/shelf`. The bridge print is generated artwork inspired by Los Cahorros. The fallback still comes from a daytime render with navigation and controls hidden.
+
+Use the same Blender command with `scripts/pentax.py` for the grip and focus sleeve. The wall lighting uses a grayscale occlusion pass from Blender Cycles. Run `blender -b --factory-startup -P scripts/bake.py -- /path/to/scene.glb` with a Y-up shelf scene in centimeters, without the wall or lights. Add `reference` after the path for a studio render. Without a GLB, the bake script uses simpler shapes. The runtime generates wood and plaster textures from seeded noise.

@@ -1,3 +1,4 @@
+import { shelfBundle } from "./bundle";
 import { cp, rm } from "node:fs/promises";
 import { SITE_TITLE, SITE_DESCRIPTION } from "./consts";
 import { readPosts, site, type Post } from "./posts";
@@ -41,6 +42,7 @@ if (import.meta.main) {
   const output = pages(await readPosts());
   await rm("dist", { recursive: true, force: true });
   await cp("public", "dist", { recursive: true });
+  await Bun.write("dist/shelf.js", await shelfBundle());
   await cp("src/styles/global.css", "dist/global.css");
   for (const [path, body] of output)
     await Bun.write(

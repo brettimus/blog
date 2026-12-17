@@ -1,0 +1,75 @@
+#room{position:relative;background:#efdfc6;color:#241810;font:16px/1.3 system-ui}
+#room canvas{width:100%;height:100svh;display:block}
+
+#room nav{display:flex;align-items:center;gap:clamp(12px,2.4vw,36px);padding:22px 3%;font-size:clamp(13px,1.2vw,18px)}
+#room nav{position:absolute;inset:0 0 auto}
+#room nav a{color:inherit;text-decoration:none}
+#room nav a:first-child{margin-right:auto;font:bold clamp(24px,3vw,46px) var(--font-display);letter-spacing:-.05em}
+#room nav a:hover{text-decoration:underline}
+#clock,#hint{position:absolute;bottom:3%;right:3%;text-align:right}
+#room button,#panel,#hint{font:14px system-ui;border:none;border-radius:20px;padding:9px 14px;background:#fff9eddb;color:#312318}
+#room button,#room input{cursor:pointer;accent-color:#903a20}
+#panel{margin-bottom:8px}
+#panel input{display:block;width:100%;margin:8px 0}
+#hint{right:auto;left:3%;max-width:52%;text-align:left;pointer-events:none}
+#projects{margin-bottom:3rem}
+#room nav{max-width:none}
+#room{height:100svh;overflow:hidden;background:radial-gradient(ellipse at 34% 30%,#f6e1ca,#c89e84)}
+[data-shelf="night"] #room{background:radial-gradient(ellipse at 38% 66%,#856049,#453833);color:#fff7e8}
+#room canvas{opacity:0;pointer-events:none}
+#room.ready canvas{opacity:1;pointer-events:auto;animation:focus-shelf 850ms ease-out both}
+@keyframes focus-shelf{
+  from{opacity:0;filter:blur(10px)}
+  to{opacity:1;filter:none}
+}
+#room .loading{display:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none}
+[data-shelf] #room:not(.ready) .loading{display:block;animation:appear .28s .12s both}
+#room.ready #clock{animation:appear .4s .45s both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
+@media(prefers-reduced-motion:reduce){
+  #room.ready canvas,#room.ready #clock,[data-shelf] #room:not(.ready) .loading{animation:none}
+}
+
+.loading svg{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .loading .cap{animation:glow 1.8s ease-in-out infinite}
+ .loading .rays{transform-origin:42px 39px;animation:rays 1.8s ease-in-out infinite}
+}
+@keyframes glow{
+  0%,100%{fill:#dfd3bc;filter:drop-shadow(0 1px 1px transparent)}
+  50%{fill:#fff6cd;filter:drop-shadow(0 1px 9px #ffbd51)}
+}
+@keyframes rays{
+  0%,100%{opacity:0;transform:scale(.78)}
+  50%{opacity:.9;transform:scale(1)}
+}
+
+#room nav .neon {
+  display:grid;
+  align-items:center;
+  min-height:44px;
+  position:relative;
+  font:500 clamp(12px,1.08vw,17px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:#432f24;
+  text-shadow:0 2px 2px #3a17094d;
+  border-radius:3px;
+}
+.neon span {
+  position:absolute;
+  pointer-events:none;
+  color:#fff6e2;
+  opacity:calc(1 - var(--daylight,1) * .94);
+  text-shadow:0 0 2px #ffae55,0 0 7px #ffad58,0 0 16px #ff954b;
+  transition:opacity .22s,text-shadow .22s;
+}
+#room nav .neon:is(:hover,:focus-visible) span{
+  opacity:1;
+  text-shadow:0 0 2px #ffb66d,0 0 6px #ff9a37,0 0 14px #ff9a37,0 0 22px #ff954b;
+}
+#room nav .neon:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(max-width:450px){#room nav .neon{letter-spacing:.065em;font-size:11px}}
+@media(max-width:360px){#room nav{gap:8px}#room nav .neon{letter-spacing:.03em;font-size:10px}}
+@media(forced-colors:active){.neon span{display:none}}

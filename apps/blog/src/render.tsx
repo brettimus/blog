@@ -36,9 +36,27 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
             description={metadata.description}
             image={post?.heroImage}
           />
+          {path === "/" && (
+            <>
+              <link rel="stylesheet" href="/shelf/home.css" />
+              <script
+                dangerouslySetInnerHTML={{
+                  __html: `
+              (() => {
+                const root = document.documentElement;
+                const hour = new Date().getHours();
+                root.dataset.shelf = hour < 6 || hour >= 18 ? "night" : "day";
+                // Keep the still available if the module never arrives.
+                setTimeout(() => { if (!document.querySelector("#room.ready")) delete root.dataset.shelf }, 15000);
+              })();
+            `,
+                }}
+              />
+            </>
+          )}
         </head>
         <body>
-          <Header path={path} />
+          {path !== "/" && <Header path={path} />}
           {post ? (
             <main>
               <BlogPost {...post}>

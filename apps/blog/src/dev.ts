@@ -1,3 +1,4 @@
+import { shelfBundle } from "./bundle";
 import { pages } from "./build";
 import { readPosts } from "./posts";
 import { watch } from "node:fs";
@@ -14,6 +15,10 @@ const server = Bun.serve({
   port: Number(process.env.PORT ?? 8007),
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path === "/shelf.js")
+      return new Response(await shelfBundle(), {
+        headers: { "Content-Type": "text/javascript" },
+      });
     if (output.has(path + "/"))
       return Response.redirect(new URL(path + "/", request.url));
     const body = output.get(path);
