@@ -1,3 +1,4 @@
+import BookendLoader from "../components/BookendLoader";
 import NeonLink from "../components/NeonLink";
 import BootIcon from "../components/BootIcon";
 import FormattedDate from "../components/FormattedDate";
@@ -6,29 +7,7 @@ export default function Home({ posts }: { posts: Post[] }) {
   return (
     <>
       <section id="room" aria-label="Brett’s shelf">
-        <div className="loading" role="status" aria-label="Loading">
-          <svg
-            width="84"
-            height="84"
-            viewBox="0 0 84 84"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <g className="rays">
-              <path d="M42 14v-7M21 21l-5-5M63 21l5-5M13 39H6M71 39h7" />
-            </g>
-            <path d="M37 41v14q0 4-6 6v2h22v-2q-6-2-6-6V41" fill="#46624e" />
-            <path
-              className="cap"
-              d="M24 39a18 18 0 0 1 36 0q0 2-2 2H26q-2 0-2-2Z"
-              fill="#fff1d2"
-            />
-            <path d="M19 64h46" />
-          </svg>
-        </div>
+        <BookendLoader />
         <canvas aria-hidden="true" />
         <nav>
           <a href="/">boots.lol</a>

@@ -22,27 +22,47 @@
   from{opacity:0;filter:blur(10px)}
   to{opacity:1;filter:none}
 }
-#room .loading{display:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none}
-[data-shelf] #room:not(.ready) .loading{display:block;animation:appear .28s .12s both}
+#room .loading {
+  position:absolute;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .16s ease-out, visibility 0s .16s;
+}
+[data-shelf] #room:not(.ready) .loading {
+  opacity:1;
+  visibility:visible;
+  transition:none;
+}
+#room .loading svg{animation:appear .2s .12s both}
 #room.ready #clock{animation:appear .4s .45s both}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
 @media(prefers-reduced-motion:reduce){
-  #room.ready canvas,#room.ready #clock,[data-shelf] #room:not(.ready) .loading{animation:none}
+  #room.ready canvas,#room.ready #clock,#room .loading svg{animation:none}
+  #room .loading{transition:none}
 }
 
-.loading svg{display:block}
+/* Each step advances the sheet by one viewport height. */
+.loading svg{display:block;--bronze:#694329;--wall:#ecd2b9}
+[data-shelf="night"] .loading svg{--bronze:#e0ac71;--wall:#705243}
 @media(prefers-reduced-motion:no-preference){
- .loading .cap{animation:glow 1.8s ease-in-out infinite}
- .loading .rays{transform-origin:42px 39px;animation:rays 1.8s ease-in-out infinite}
+  .loading .drawings{transform-box:view-box;animation:book-brace 2.4s step-end infinite paused}
+  [data-shelf] #room:not(.ready) .drawings{animation-play-state:running}
 }
-@keyframes glow{
-  0%,100%{fill:#dfd3bc;filter:drop-shadow(0 1px 1px transparent)}
-  50%{fill:#fff6cd;filter:drop-shadow(0 1px 9px #ffbd51)}
-}
-@keyframes rays{
-  0%,100%{opacity:0;transform:scale(.78)}
-  50%{opacity:.9;transform:scale(1)}
+@keyframes book-brace{
+  0%,90%{transform:translateY(0)}
+  12%{transform:translateY(-100%)}
+  19%{transform:translateY(-200%)}
+  30%{transform:translateY(-300%)}
+  36%{transform:translateY(-400%)}
+  44%{transform:translateY(-500%)}
+  50%{transform:translateY(-600%)}
+  64%{transform:translateY(-700%)}
+  70%{transform:translateY(-800%)}
+  78%{transform:translateY(-900%)}
 }
 
 #room nav .neon {

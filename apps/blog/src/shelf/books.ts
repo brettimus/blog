@@ -535,6 +535,61 @@ export function games(image: HTMLImageElement) {
   game(image, row, "EVOLUTION: CLIMATE", "#318899", 2, 33, 8, -7, 0, 0.026);
   game(image, row, "DOMINION", "#7c9164", 1, 30, 7.4, -8.4, 8, -0.055);
   game(image, row, "CATAN", "#821f11", 0, 29.6, 7.8, -7, 15.4, 0.065);
+  // Small purple card box. The paper sleeve sits just proud of the tray.
+  const cards = new T.Group();
+  cards.name = "SET";
+  cards.position.set(-5.3, 23.2, 3.8);
+  cards.rotation.y = -0.095;
+  row.add(cards);
+  block(cards, "#381944", 15.6, 0.38, 10.6, 0, 0.19, 0);
+  block(cards, "#662984", 15.8, 3.41, 10.8, 0, 2.075, 0, 0.13);
+  const sleeve = print(790, 156, (c) => {
+    const purple = c.createLinearGradient(0, 0, 0, 156);
+    purple.addColorStop(0, "#8950a4");
+    purple.addColorStop(0.3, "#652384");
+    purple.addColorStop(1, "#390e5a");
+    c.fillStyle = purple;
+    c.fillRect(0, 0, 790, 156);
+    c.save();
+    c.transform(1, 0, -0.17, 1, 0, 0);
+    c.font = "900 146px Helvetica,Arial";
+    c.textAlign = "center";
+    c.lineWidth = 7;
+    c.strokeStyle = "#331043";
+    c.strokeText("SET", 367, 131);
+    c.fillStyle = "#fffcee";
+    c.fillText("SET", 364, 126);
+    c.restore();
+    c.font = "bold 26px Arial";
+    c.fillText("®", 483, 41);
+    const symbols = [
+      "M0 -43L21 0 0 43 -21 0Z",
+      "M-19 -24a19 19 0 0 1 38 0v48a19 19 0 0 1 -38 0Z",
+      "M-16 -40C29 -43 -6 22 17 42C-34 37 2 -10 -16 -40Z",
+    ];
+    for (let i = 0; i < 3; i++) {
+      c.save();
+      c.translate(556 + i * 70, 79);
+      c.rotate((i - 1) * 0.15);
+      c.fillStyle = "#fff9df";
+      c.beginPath();
+      c.roundRect(-38, -54, 76, 108, 7);
+      c.fill();
+      c.fillStyle = ["#c32042", "#238352", "#64288b"][i];
+      c.fill(new Path2D(symbols[i]));
+      c.restore();
+    }
+    c.fillStyle = "#ffe349";
+    c.beginPath();
+    c.arc(77, 78, 50, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#452566";
+    c.font = "900 34px Arial";
+    c.fillText("999", 48, 84);
+    c.font = "bold 14px Arial";
+    c.fillText("GAMES", 50, 100);
+  });
+  face(cards, sleeve, 15.55, 3.16, 0, 2.075, 5.4);
   const board = new T.Group();
   row.add(board);
   board.scale.setScalar(0.81);
