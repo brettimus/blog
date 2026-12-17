@@ -17,27 +17,36 @@ const poses = [
 export default function BookendLoader() {
   return (
     <div className="loading" role="status" aria-label="Loading">
-      <svg
-        viewBox="0 0 72 72"
-        width="72"
-        height="72"
-        overflow="hidden"
-        aria-hidden="true"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <defs>
-          <g id="sage-book" stroke="currentColor" strokeWidth="1.1">
-            <rect x="11" y="13" width="18" height="46" rx="1" fill="#46624e" />
-            <path d="M12 15h3v42h-3z" fill="#f3e5c7" stroke="none" />
-            <path d="M18 18h8m-8 3h8m-8 32h8" stroke="#dac28e" />
-          </g>
-        </defs>
-        <g className="drawings">
+      <div className="drawings">
+        <svg
+          viewBox={`0 0 72 ${poses.length * 72}`}
+          width="72"
+          height={poses.length * 72}
+          overflow="hidden"
+          aria-hidden="true"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <defs>
+            <g id="sage-book" stroke="currentColor" strokeWidth="1.1">
+              <rect
+                x="11"
+                y="13"
+                width="18"
+                height="46"
+                rx="1"
+                fill="#46624e"
+              />
+              <path d="M12 15h3v42h-3z" fill="#f3e5c7" stroke="none" />
+              <path d="M18 18h8m-8 3h8m-8 32h8" stroke="#dac28e" />
+            </g>
+          </defs>
+
           {poses.map(([angle, x, y, hx, hy, arm], i) => {
             const palm = 29 + Math.tan((angle * Math.PI) / 180) * 32;
             return (
               <g key={i} transform={`translate(0 ${72 * i})`}>
+                <path d="M9 59.5h54" stroke="currentColor" strokeWidth="1.5" />
                 <use
                   href="#sage-book"
                   transform={
@@ -80,9 +89,8 @@ export default function BookendLoader() {
               </g>
             );
           })}
-        </g>
-        <path d="M9 59.5h54" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
+        </svg>
+      </div>
     </div>
   );
 }

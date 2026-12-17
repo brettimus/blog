@@ -67,6 +67,29 @@ try {
       "Broken image on " + path,
     );
   }
+  // Inspect the loader independently of hardware speed or WebGL support.
+  const loading = await browser.newPage({
+    baseURL,
+    reducedMotion: "no-preference",
+  });
+  await loading.route("**/shelf.js", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: "" }),
+  );
+  await loading.goto("/");
+  const poses = await loading.locator(".drawings").evaluate((strip) => {
+    const animation = strip.getAnimations()[0];
+    animation.pause();
+    const duration = Number(animation.effect!.getComputedTiming().duration);
+    return [0, 0.2, 0.66].map((phase) => {
+      animation.currentTime = duration * phase;
+      return Math.round(
+        strip.getBoundingClientRect().top -
+          strip.parentElement!.getBoundingClientRect().top,
+      );
+    });
+  });
+  assert.deepEqual(poses, [0, -144, -504]);
+  await loading.close();
   await visit("/");
   for (const id of ["writing", "projects", "intro"])
     assert.equal(await page.locator("#" + id).count(), 1);

@@ -17,6 +17,10 @@ async function start() {
     delete document.documentElement.dataset.shelf;
     return;
   }
+  // Paint the first pose before the synchronous scene and texture work.
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
   const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
   // Pointer parallax changes only the view, so reuse the light's depth map.
@@ -286,6 +290,14 @@ async function start() {
     while (context.clientWaitSync(fence, 0, 0) === context.TIMEOUT_EXPIRED)
       await new Promise(requestAnimationFrame);
     context.deleteSync(fence);
+  }
+  // Finish the first brow wipe only. Slow loads already played it.
+  const brace = room.querySelector(".drawings")?.getAnimations()[0];
+  const duration = brace?.effect?.getComputedTiming().duration;
+  if (brace && typeof duration === "number" && !reduced.matches) {
+    const remaining = duration * 0.9 - Number(brace.currentTime);
+    if (remaining > 0)
+      await new Promise((resolve) => setTimeout(resolve, remaining));
   }
   requestAnimationFrame(() => {
     room.classList.add("ready");

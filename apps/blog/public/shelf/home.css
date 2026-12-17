@@ -59,6 +59,7 @@
   to{opacity:1;filter:none}
 }
 #room .loading {
+  width:72px;height:72px;overflow:hidden;
   position:absolute;
   inset:50% auto auto 50%;
   transform:translate(-50%,-50%);
@@ -72,12 +73,12 @@
   visibility:visible;
   transition:none;
 }
-#room .loading svg{animation:appear .2s .12s both}
+.loading .drawings{width:100%;height:100%}
 #room.ready #clock{animation:appear .4s .45s both}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
 @media(prefers-reduced-motion:reduce){
-  #room.ready canvas,#room.ready #clock,#room .loading svg{animation:none}
+  #room.ready canvas,#room.ready #clock{animation:none}
   #room .loading{transition:none}
 }
 
@@ -85,8 +86,8 @@ html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto
 .loading svg{display:block;--bronze:#694329;--wall:#ecd2b9}
 [data-shelf="night"] .loading svg{--bronze:#e0ac71;--wall:#705243}
 @media(prefers-reduced-motion:no-preference){
-  .loading .drawings{transform-box:view-box;animation:book-brace 2.4s step-end infinite paused}
-  [data-shelf] #room:not(.ready) .drawings{animation-play-state:running}
+  .loading .drawings{animation:book-brace 1.65s step-end infinite paused}
+  [data-shelf] #room:not(.ready) .drawings{will-change:transform;animation-play-state:running}
 }
 @keyframes book-brace{
   0%,90%{transform:translateY(0)}
