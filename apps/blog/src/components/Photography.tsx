@@ -13,12 +13,12 @@ const photos = {
     width: 358,
     height: 540,
   },
-  athens: {
+  payphones: {
     title: "Athens",
     stock: "S2 · 2023",
-    alt: "A hill rises above the rooftops of Athens.",
-    width: 361,
-    height: 540,
+    alt: "Two yellow payphones with blue frames stand side by side in the sun.",
+    width: 720,
+    height: 900,
   },
   shutters: {
     title: "Amorgos",
@@ -287,7 +287,7 @@ const albums: Album[] = [
     id: "selected",
     title: "Selected",
     rows: [
-      ["monachil", "umbrellas", "athens"],
+      ["monachil", "umbrellas", "payphones"],
       ["shutters", "door"],
       ["repair", "palms"],
       ["paw", "flare"],
@@ -298,7 +298,7 @@ const albums: Album[] = [
     id: "greece",
     title: "Greece",
     rows: [
-      ["umbrellas", "athens", "cat"],
+      ["umbrellas", "payphones", "cat"],
       ["marble", "shutters"],
       ["cats", "pelican"],
       ["shore", "cove"],
