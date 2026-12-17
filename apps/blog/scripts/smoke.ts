@@ -96,7 +96,7 @@ try {
   assert(sitemap.includes("/</loc>"));
   assert(!sitemap.includes("/about/"));
   const gallery = page.locator("#photography a");
-  const count = await gallery.count();
+  const count = await page.locator("#album-selected a").count();
   assert(count > 0);
   for (const link of await gallery.all()) {
     for (const src of [
@@ -126,6 +126,24 @@ try {
   );
   await page.keyboard.press("Escape");
   assert(!(await viewer.isVisible()));
+  for (const album of await page.locator(".albums button").all()) {
+    await album.click();
+    const active = page.locator(".negatives:visible");
+    assert.equal(
+      await active.getAttribute("id"),
+      await album.getAttribute("aria-controls"),
+    );
+    const links = active.locator("a");
+    await links.first().click();
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(
+      await viewer.locator("img").getAttribute("src"),
+      await links.last().evaluate((a) => (a as HTMLAnchorElement).href),
+    );
+    await viewer.locator("img").waitFor({ state: "visible", timeout: 5000 });
+    await page.keyboard.press("Escape");
+  }
+  await page.locator(".albums button").first().click();
   const listing = await page.content();
   const dir = "src/content/blog";
   for await (const name of new Bun.Glob("**/*.{md,mdx}").scan(dir)) {

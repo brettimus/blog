@@ -182,19 +182,40 @@ footer .social-links a {font-family:inherit}
 #writing .post-date {opacity:.78}
 #room nav .neon:hover {text-decoration:none}
 #photography {padding:2rem 0 1rem}
-.negatives {display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,24px)}
-.home .negatives a {text-decoration:none;cursor:zoom-in}
-.negatives img {display:block;width:100%;aspect-ratio:1.4;object-fit:cover;background:var(--print)}
-.negatives a:nth-child(-n+3) img {aspect-ratio:2/3}
-.negatives a>span {
-  display:flex;gap:.8em;margin-top:.35rem;align-items:baseline;
-  font:500 .68rem var(--type);letter-spacing:.08em;
+.albums {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(16px,3vw,34px);margin:-.75rem 0 1.65rem;
 }
-.negatives a>span>span {font:400 .9rem var(--type);letter-spacing:normal}
-.negatives a:hover span span {text-decoration:underline;text-underline-offset:.2em}
-@media(max-width:600px){
-  .negatives a>span>span {display:none}
-  .negatives img {aspect-ratio:1}
+.albums button {
+  background:none;color:inherit;cursor:pointer;border:none;padding:0;min-height:44px;
+  font:500 .96rem var(--type);opacity:.74;
+}
+.albums :is(button:hover,[aria-pressed=true]) {
+  opacity:1;text-decoration:underline;text-underline-offset:.55em;text-decoration-thickness:1.5px;
+}
+.negatives:not([hidden]) {display:grid;gap:clamp(26px,3.8vw,42px)}
+.photo-row {display:flex;gap:clamp(10px,2vw,24px)}
+.home .photo-row a {display:block;flex-basis:0;min-width:0;text-decoration:none;cursor:zoom-in}
+.photo-row img {width:100%;height:auto;display:block;background:var(--print)}
+.photo-row span {display:flex;gap:.65em;margin-top:.5rem;align-items:baseline;font:.94rem/1.3 var(--type)}
+.photo-row small {font:500 .7rem var(--type);opacity:.75;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.photo-row a:hover span {text-decoration:underline;text-underline-offset:.2em}
+.album-turn {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:.5rem;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);
+}
+.album-turn button {
+  background:none;color:inherit;cursor:pointer;border:none;padding:0;min-height:44px;
+  font:500 .92rem var(--type);
+}
+.album-turn button:hover {text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:680px){
+  .albums {display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:1.25rem}
+  .albums button {font-size:.88rem}
+  .photo-row {flex-wrap:wrap;row-gap:26px}
+  .photo-row:not(:has(>a:nth-child(3))) {flex-direction:column}
+  .home .photo-row:not(:has(>a:nth-child(3))) a {flex-basis:auto}
+  .home .photo-row:has(>a:nth-child(3)) a:first-child {flex:0 0 100%}
+  .photo-row span {font-size:.9rem;gap:.45em}
 }
 html:has(#viewer[open]) {overflow:hidden}
 #viewer {
@@ -204,16 +225,17 @@ html:has(#viewer[open]) {overflow:hidden}
 #viewer::backdrop {background:#0d0f12f7}
 #viewer[open] {display:grid;align-content:center;justify-items:center;gap:8px}
 #viewer figure {margin:0;text-align:center;max-width:96vw}
-#viewer figure img {display:block;width:auto;max-width:94vw;height:auto;max-height:calc(100dvh - 180px);margin:auto;touch-action:pan-y pinch-zoom}
+#viewer .enlargement {
+  width:min(94vw,calc((100dvh - 180px) * var(--ratio)));
+  aspect-ratio:var(--ratio);margin:auto;position:relative;touch-action:pan-y pinch-zoom;
+}
+#viewer .enlargement :is(canvas,img) {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
 #viewer figcaption {margin:14px auto 0;font:400 14px/1.5 var(--type)}
 #viewer button {font:400 24px/1 var(--type);border:none;cursor:pointer;background:transparent;color:inherit;width:52px;height:48px}
 #viewer .close {position:absolute;top:8px;right:8px;font-size:30px}
 #viewer .controls {display:flex;align-items:center;font-size:14px;gap:12px}
 #viewer button:hover {color:#ffd291}
 .home section:target>h2 {text-decoration:underline;text-underline-offset:.6em}
-.negatives a:last-child:nth-child(3n+1) {grid-column:1/-1}
-.negatives a:last-child:nth-child(3n+1) img {aspect-ratio:auto}
-.negatives img[src="/film/ella-sm.webp"] {object-position:50% 37%}
 [data-shelf="night"] #room::after {
   height:23%;
   background:linear-gradient(transparent, color-mix(in srgb,var(--plaster) 12%,transparent) 25%,var(--plaster) 99%);

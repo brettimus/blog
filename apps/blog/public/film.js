@@ -1,36 +1,125 @@
 const gallery = document.querySelector("#photography");
-const frames = [...gallery.querySelectorAll("a")];
+const albums = [...gallery.querySelectorAll(".negatives")];
+const buttons = [...gallery.querySelectorAll(".albums button")];
+function selectAlbum(album) {
+  albums.forEach((item, i) => {
+    item.hidden = item !== album;
+    buttons[i].setAttribute("aria-pressed", String(item === album));
+  });
+}
+buttons.forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      selectAlbum(albums[i]);
+      history.replaceState(
+        history.state,
+        "",
+        i ? "#" + albums[i].id : "#photography",
+      );
+    }),
+);
+albums.forEach((album, i) => {
+  function goTo(index) {
+    buttons[index].click();
+    buttons[index].focus({ preventScroll: true });
+    gallery.scrollIntoView({ behavior: "instant" });
+  }
+  album.querySelector(".album-start").onclick = () => goTo(i);
+  album.querySelector(".album-next").onclick = () =>
+    goTo((i + 1) % albums.length);
+});
+function fromHash() {
+  const match = albums.find((album) => "#" + album.id === location.hash);
+  if (match || location.hash === "#photography")
+    selectAlbum(match || albums[0]);
+  if (match) gallery.scrollIntoView({ behavior: "instant" });
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+let frames = [];
 const viewer = gallery.querySelector("dialog");
 const photo = viewer.querySelector("img");
+const preview = viewer.querySelector("canvas");
 const [close, previous, next] = viewer.querySelectorAll("button");
 let index = 0;
 function show(at) {
   index = (at + frames.length) % frames.length;
   const frame = frames[index];
+  const thumb = frame.querySelector("img");
+  const mount = photo.parentElement;
+
+  // Paint the decoded thumbnail immediately, even when the network cache is off.
+  preview.width = Number(thumb.getAttribute("width"));
+  preview.height = Number(thumb.getAttribute("height"));
+  mount.style.setProperty("--ratio", preview.width / preview.height);
+  const draw = () => {
+    if (photo.src === frame.href && thumb.naturalWidth) {
+      preview
+        .getContext("2d")
+        .drawImage(thumb, 0, 0, preview.width, preview.height);
+    }
+  };
+  photo.style.visibility = "hidden";
   photo.src = frame.href;
-  photo.alt = frame.querySelector("img").alt;
-  viewer.querySelector("figcaption").textContent = frame.dataset.title + " · " + frame.dataset.stock;
-  viewer.querySelector("output").textContent = (index + 1) + " / " + frames.length;
+  photo.alt = thumb.alt;
+  if (thumb.complete) draw();
+  else {
+    thumb.loading = "eager";
+    thumb.addEventListener("load", draw, { once: true });
+  }
+  photo
+    .decode()
+    .then(() => {
+      if (photo.src === frame.href) photo.style.visibility = "visible";
+    })
+    .catch(() => {
+      // The preview stays visible if the full scan fails to load.
+    });
+  viewer.querySelector("figcaption").textContent =
+    frame.dataset.title + " · " + frame.dataset.stock;
+  viewer.querySelector("output").textContent =
+    index + 1 + " / " + frames.length;
 }
-frames.forEach((frame, i) => frame.onclick = (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || !viewer.showModal) return;
-  event.preventDefault();
-  show(i);
-  viewer.showModal();
-});
+gallery.querySelectorAll("a").forEach(
+  (frame) =>
+    (frame.onclick = (event) => {
+      if (
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        !viewer.showModal
+      )
+        return;
+      event.preventDefault();
+      frames = [...frame.closest(".negatives").querySelectorAll("a")];
+      show(frames.indexOf(frame));
+      viewer.showModal();
+    }),
+);
 close.onclick = () => viewer.close();
 previous.onclick = () => show(index - 1);
 next.onclick = () => show(index + 1);
-viewer.onclick = event => {
+viewer.onclick = (event) => {
   if (event.target === viewer) viewer.close();
 };
-viewer.onkeydown = event => {
+viewer.onkeydown = (event) => {
   if (event.key === "ArrowLeft") show(index - 1);
   if (event.key === "ArrowRight") show(index + 1);
 };
 let start;
-photo.ontouchstart = event => {start = event.touches[0].clientX};
-photo.ontouchend = event => {
-  const delta = event.changedTouches[0].clientX - start;
-  if (Math.abs(delta) > 55) show(index - Math.sign(delta));
+photo.ontouchstart = ({ touches }) => {
+  start = touches.length === 1 ? touches[0] : null;
+};
+photo.ontouchcancel = () => {
+  start = null;
+};
+photo.ontouchend = ({ changedTouches }) => {
+  if (!start || window.visualViewport?.scale > 1) return;
+  const end = changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy))
+    show(index - Math.sign(dx));
 };
