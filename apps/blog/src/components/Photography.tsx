@@ -66,6 +66,12 @@ const photos = [
     "M6 · Portra 800 · 2025",
     "Ella sits in a green field in front of a white fence.",
   ],
+  [
+    "green-dots",
+    "Ella in green",
+    "Aria · 2024",
+    "Ella holds a twig in her mouth amid glowing green dots.",
+  ],
 ];
 
 export default function Photography() {
