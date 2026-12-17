@@ -1,7 +1,11 @@
 const gallery = document.querySelector("#photography");
-const albums = [...gallery.querySelectorAll(".negatives")];
+const albums = [...gallery.querySelectorAll('[id^="album-"]')];
+const filters = [...gallery.querySelectorAll('[id^="filter-"]')];
 const buttons = [...gallery.querySelectorAll(".albums button")];
 function selectAlbum(album) {
+  filters.forEach((item) => {
+    item.hidden = item !== album;
+  });
   albums.forEach((item, i) => {
     item.hidden = item !== album;
     buttons[i].setAttribute("aria-pressed", String(item === album));
@@ -28,7 +32,34 @@ albums.forEach((album, i) => {
   album.querySelector(".album-next").onclick = () =>
     goTo((i + 1) % albums.length);
 });
+function showFilter(filter) {
+  selectAlbum(filter);
+  filter.querySelector("h3").focus({ preventScroll: true });
+  gallery.scrollIntoView({ behavior: "instant" });
+}
+filters.forEach((filter) => {
+  filter.querySelector(".filter-clear").onclick = () => {
+    buttons[0].click();
+    buttons[0].focus({ preventScroll: true });
+    gallery.scrollIntoView({ behavior: "instant" });
+  };
+});
+document.addEventListener("boots:photos", (event) => {
+  const name = event.detail?.filter;
+  const filter = filters.find((item) => item.id === "filter-" + name);
+  if (!filter && name !== "bridge") return;
+  if (viewer.open) viewer.close();
+  if (name === "bridge") {
+    buttons[0].click();
+    albums[0].querySelector('a[href="/film/monachil.webp"]').click();
+    return;
+  }
+  history.replaceState(history.state, "", "#" + filter.id);
+  showFilter(filter);
+});
 function fromHash() {
+  const filter = filters.find((item) => "#" + item.id === location.hash);
+  if (filter) return showFilter(filter);
   const match = albums.find((album) => "#" + album.id === location.hash);
   if (match || location.hash === "#photography")
     selectAlbum(match || albums[0]);

@@ -286,6 +286,41 @@ const photos = {
     width: 940,
     height: 627,
   },
+  waterkant: {
+    title: "Waterkant",
+    stock: "Pentax 67 · Portra 800 · 2023",
+    alt: "Curved concrete decks over a crowded terrace at the water’s edge.",
+    width: 940,
+    height: 767,
+  },
+  signs: {
+    title: "Window shopping",
+    stock: "CineStill 800T · 2023",
+    alt: "Neon fries and cherries in a window full of illuminated signs.",
+    width: 940,
+    height: 623,
+  },
+  rails: {
+    title: "Tram tracks",
+    stock: "CineStill 800T · 2023",
+    alt: "Light from a shop window reflects on wet tram tracks under a passing car.",
+    width: 940,
+    height: 623,
+  },
+  jetty: {
+    title: "The jetty",
+    stock: "Mamiya 7 · Kodak Gold · Málaga · 2023",
+    alt: "Gulls take flight from a concrete jetty opposite a white lighthouse.",
+    width: 940,
+    height: 529,
+  },
+  boulders: {
+    title: "Between the rocks",
+    stock: "Mamiya 7 · Kodak Gold · Málaga · 2023",
+    alt: "A person on the beach framed by two sunlit boulders.",
+    width: 940,
+    height: 767,
+  },
 } as const;
 
 type Album = { id: string; title: string; rows: (keyof typeof photos)[][] };
@@ -354,6 +389,32 @@ const albums: Album[] = [
   },
 ];
 
+// Curated from the roll labels. Generic Portra and CineStill 800 labels
+// do not establish an exact match for Portra 800 or CineStill 800T.
+const shelfFilters: Album[] = [
+  { id: "pentax", title: "Pentax 67", rows: [["waterkant"]] },
+  {
+    id: "leica",
+    title: "Leica M6",
+    rows: [
+      ["ochre", "cyclist"],
+      ["kiosk", "neon"],
+      ["station", "loft"],
+      ["paw", "twig"],
+    ],
+  },
+  {
+    id: "portra",
+    title: "Portra 800",
+    rows: [
+      ["repair", "waterkant"],
+      ["knee", "paw"],
+    ],
+  },
+  { id: "cinestill", title: "CineStill 800T", rows: [["signs", "rails"]] },
+  { id: "gold", title: "Kodak Gold", rows: [["jetty"], ["wind", "boulders"]] },
+];
+
 export default function Photography() {
   return (
     <section id="photography">
@@ -370,17 +431,26 @@ export default function Photography() {
           </button>
         ))}
       </div>
-      {albums.map(({ id, title, rows }, i) => {
+      {[...albums, ...shelfFilters].map(({ id, title, rows }, i) => {
+        const filter = i >= albums.length;
         let number = 0;
         return (
           <div
             key={id}
             className="negatives"
-            id={`album-${id}`}
+            id={filter ? `filter-${id}` : `album-${id}`}
             role="group"
             aria-label={title}
             hidden={i !== 0}
           >
+            {filter && (
+              <div className="photo-filter">
+                <h3 tabIndex={-1}>{title}</h3>
+                <button type="button" className="filter-clear">
+                  All albums ×
+                </button>
+              </div>
+            )}
             {rows.map((row) => (
               <div key={row[0]} className="photo-row">
                 {row.map((key) => {
@@ -410,18 +480,20 @@ export default function Photography() {
                 })}
               </div>
             ))}
-            <div className="album-turn">
-              <button type="button" className="album-start">
-                ↑ Albums
-              </button>
-              <button
-                type="button"
-                className="album-next"
-                aria-label={`Next album, ${albums[(i + 1) % albums.length].title}`}
-              >
-                {albums[(i + 1) % albums.length].title} →
-              </button>
-            </div>
+            {!filter && (
+              <div className="album-turn">
+                <button type="button" className="album-start">
+                  ↑ Albums
+                </button>
+                <button
+                  type="button"
+                  className="album-next"
+                  aria-label={`Next album, ${albums[(i + 1) % albums.length].title}`}
+                >
+                  {albums[(i + 1) % albums.length].title} →
+                </button>
+              </div>
+            )}
           </div>
         );
       })}
