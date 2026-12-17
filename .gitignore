@@ -36,3 +36,4 @@ pnpm-debug.log*
 # Fiberplane local issue tracking
 .fp/*
 !.fp/remote.toml
+/apps/blog/.cloudflare/

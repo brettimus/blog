@@ -1,9 +1,22 @@
 {
-	"name": "brett-monorepo",
-	"private": true,
-	"workspaces": ["apps/*", "packages/*"],
-	"scripts": {
-		"dev": "bun --cwd apps/blog run dev",
-		"build": "bun --cwd apps/blog run build"
-	}
+  "name": "brett-monorepo",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter brett-blog dev",
+    "build": "bun --filter brett-blog build",
+    "preview": "bun --filter brett-blog preview",
+    "typecheck": "bun check -p apps/blog/tsconfig.json",
+    "format": "bun fmt package.json apps/blog/package.json apps/blog/tsconfig.json 'apps/blog/src/**/*.{ts,tsx}' apps/blog/scripts apps/blog/*.config.ts",
+    "format:check": "bun run format --check",
+    "lint": "oxlint --deny-warnings apps/blog/src apps/blog/scripts apps/blog/*.config.ts",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun test apps/blog && bun run build && bun --filter brett-blog smoke"
+  },
+  "devDependencies": {
+    "oxlint": "1.98.0"
+  }
 }
