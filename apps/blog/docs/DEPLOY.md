@@ -37,9 +37,6 @@ copy of the static configuration after removing the Astro entry point.
 - `wrangler.config.ts` selects `dist` for [static assets](https://developers.cloudflare.com/workers/static-assets/).
   The CLI still calls Wrangler for development and packaging. Keep both
   dependencies. Check the experimental Wrangler configuration API on upgrades.
-- Static files require no Worker code, Node compatibility flags or asset binding.
-  Type generation is off. If you add Worker code, review the date and bindings,
-  enable type generation and include the generated declarations in TypeScript.
 
 ## Public URLs
 

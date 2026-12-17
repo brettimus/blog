@@ -58,50 +58,6 @@
   from{opacity:0;filter:blur(10px)}
   to{opacity:1;filter:none}
 }
-#room .loading {
-  width:72px;height:72px;overflow:hidden;
-  position:absolute;
-  inset:50% auto auto 50%;
-  transform:translate(-50%,-50%);
-  pointer-events:none;
-  opacity:0;
-  visibility:hidden;
-  transition:opacity .16s ease-out, visibility 0s .16s;
-}
-[data-shelf] #room:not(.ready) .loading {
-  opacity:1;
-  visibility:visible;
-  transition:none;
-}
-.loading .drawings{width:100%;height:100%}
-#room.ready #clock{animation:appear .4s .45s both}
-@keyframes appear{from{opacity:0}to{opacity:1}}
-html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
-@media(prefers-reduced-motion:reduce){
-  #room.ready canvas,#room.ready #clock{animation:none}
-  #room .loading{transition:none}
-}
-
-/* Each step advances the sheet by one viewport height. */
-.loading svg{display:block;--bronze:#694329;--wall:#ecd2b9}
-[data-shelf="night"] .loading svg{--bronze:#e0ac71;--wall:#705243}
-@media(prefers-reduced-motion:no-preference){
-  .loading .drawings{animation:book-brace 1.65s step-end infinite paused}
-  [data-shelf] #room:not(.ready) .drawings{will-change:transform;animation-play-state:running}
-}
-@keyframes book-brace{
-  0%,90%{transform:translateY(0)}
-  12%{transform:translateY(-100%)}
-  19%{transform:translateY(-200%)}
-  30%{transform:translateY(-300%)}
-  36%{transform:translateY(-400%)}
-  44%{transform:translateY(-500%)}
-  50%{transform:translateY(-600%)}
-  64%{transform:translateY(-700%)}
-  70%{transform:translateY(-800%)}
-  78%{transform:translateY(-900%)}
-}
-
 #room nav .neon {
   display:grid;
   align-items:center;
@@ -250,4 +206,27 @@ html:has(#viewer[open]) {overflow:hidden}
 [data-shelf="night"] #room::after {
   height:23%;
   background:linear-gradient(transparent, color-mix(in srgb,var(--plaster) 12%,transparent) 25%,var(--plaster) 99%);
+}
+
+#explore {position:absolute;bottom:3%;left:3%;z-index:2;color:var(--ink);font:500 14px var(--type)}
+#explore button {background:none;border:0;color:inherit;min-height:44px;font:inherit;display:flex;align-items:center;gap:8px;cursor:pointer}
+#explore button:focus-visible {outline:2px solid currentColor;outline-offset:1px}
+#discover {opacity:.78;padding:0 6px}
+#discover:hover,#discover[aria-expanded=true] {opacity:1}
+#explore[aria-busy] #discover {cursor:wait}
+#shelf-links {position:absolute;bottom:100%;width:min(252px,88vw);padding:8px;background:var(--print);box-shadow:0 8px 30px #12111733,0 1px 3px #1112;border-radius:8px;max-height:calc(88svh - 64px);overflow:auto}
+#shelf-links button {justify-content:space-between;padding:0 12px;width:100%;border-radius:4px}
+#shelf-links button:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+#shelf-links span {font-size:12px;opacity:.78}
+#room #hint {left:50%;bottom:calc(3% + 6px);transform:translateX(-50%);white-space:nowrap;max-width:90%;font:500 13px var(--type);background:var(--print);color:var(--ink);box-shadow:0 2px 6px #0001}
+#room:has(#panel:not([hidden])) #explore,#room:has(#panel:not([hidden])) #hint {visibility:hidden}
+@media(max-width:600px){#room #hint{bottom:calc(3% + 54px)}}
+/* Always show the still if WebGL or the module is unavailable. */
+html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
+@keyframes reveal-control {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #room.ready #clock{animation:reveal-control .4s .45s both}
+}
+@media(prefers-reduced-motion:reduce){
+  #room.ready canvas{animation:none}
 }

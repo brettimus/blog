@@ -500,6 +500,7 @@ export function games(image: HTMLImageElement) {
   const row = new T.Group();
   // Aged ABS case with a recessed, curved phosphor display.
   const mac = new T.Group();
+  mac.name = "chat";
   mac.position.x = -38;
   mac.rotation.y = 0.095;
   row.add(mac);
@@ -690,6 +691,7 @@ export function games(image: HTMLImageElement) {
   face(cards, sleeve, 15.55, 3.16, 0, 2.075, 5.4);
   const board = new T.Group();
   row.add(board);
+  board.name = "chess";
   board.scale.setScalar(0.81);
   board.position.set(26.5, 0.15, -10);
   board.rotation.x = -0.24;
@@ -784,6 +786,7 @@ export function games(image: HTMLImageElement) {
 // The drawstring gathers a loose linen pouch around the packed pieces.
 function pieceBag() {
   const bag = new T.Group();
+  bag.name = "chess";
   bag.scale.setScalar(0.8);
   bag.position.set(38, 0, -3);
   bag.rotation.x = -0.26;

@@ -24,6 +24,9 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
             <>
               <link rel="stylesheet" href="/shelf/home.css" />
               <link rel="stylesheet" href="/shelf/projects.css" />
+              <link rel="stylesheet" href="/shelf/loader.css" />
+              <link rel="stylesheet" href="/shelf/chat.css" />
+              <link rel="stylesheet" href="/shelf/chess.css" />
               <script
                 dangerouslySetInnerHTML={{
                   __html: `

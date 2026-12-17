@@ -1,3 +1,4 @@
+import ShelfMenu from "../components/ShelfMenu";
 import Photography from "../components/Photography";
 import BookendLoader from "../components/BookendLoader";
 import NeonLink from "../components/NeonLink";
@@ -40,6 +41,7 @@ export default function Home({ posts }: { posts: Post[] }) {
           <NeonLink href="#writing" label="writing" />
           <NeonLink href="#projects" label="projects" />
         </nav>
+        <ShelfMenu />
         <div id="clock" hidden>
           <div id="panel" hidden>
             <input type="range" min="0" max="1439" aria-label="Time of day" />

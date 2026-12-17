@@ -1,6 +1,11 @@
-export async function shelfBundle() {
+export const scripts = {
+  "/shelf.js": "src/shelf/main.ts",
+  "/chat.js": "src/chat/index.ts",
+  "/chess.js": "src/chess/index.ts",
+};
+export async function shelfBundle(source: string) {
   const result = await Bun.build({
-    entrypoints: ["src/shelf/main.ts"],
+    entrypoints: [source],
     target: "browser",
     minify: true,
   });

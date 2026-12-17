@@ -1,3 +1,4 @@
+import { explore } from "./explore";
 import { film } from "./film";
 import { finishWood } from "./materials";
 import * as T from "three";
@@ -11,6 +12,7 @@ import { lighting } from "./light";
 const el = (id: string) => document.getElementById(id)!;
 const room = el("room"),
   canvas = room.querySelector("canvas")!;
+const menu = explore();
 async function start() {
   const context = canvas.getContext("webgl2", { antialias: true });
   if (!context) {
@@ -64,7 +66,7 @@ async function start() {
   );
 
   row.scale.x = 0.89;
-  place(games(art), 0, 80, 18);
+  const top = place(games(art), 0, 80, 18);
 
   medium.scale.setScalar(1.11);
   place(medium, 35.6, 40, 22).rotation.y = -0.21;
@@ -76,9 +78,9 @@ async function start() {
   // Match the M6 body width (13.86 cm), keeping the lens circular.
   m6.scale.setScalar(13.86 / 15.8);
   place(m6, 0, 0, 26).rotation.y = -0.075;
-  place(film("Portra", 0.25), -11.1, 0, 27);
-  place(film("Gold", 0.64, true), -15.55, 0, 30);
-  place(film("CineStill", -0.22), 10.6, 0, 24);
+  const portra = place(film("Portra", 0.25), -11.1, 0, 27);
+  const gold = place(film("Gold", 0.64, true), -15.55, 0, 30);
+  const cinestill = place(film("CineStill", -0.22), 10.6, 0, 24);
   place(loon(), 21.5, 0, 25).rotation.y = 0.37;
   place(bamboo(), 38, 0, 16);
   const printFrame = place(frame(photo), 14.4, 0, 9);
@@ -105,6 +107,46 @@ async function start() {
     ray = new T.Raycaster();
   let active: T.Object3D | undefined,
     request = 0;
+  // Move both the optical axis and focal length, keeping the board square.
+  // Stop drawing while the live panel obscures the scene.
+  const axis = new T.Vector3(0, 43, 15);
+  const rest = axis.clone();
+  let approach:
+    | {
+        start: number;
+        from: T.Vector3;
+        to: T.Vector3;
+        zoom: number;
+        dest: number;
+        done: () => void;
+      }
+    | undefined;
+  menu.setFocus(
+    (activity) =>
+      new Promise<void>((resolve) => {
+        approach?.done();
+        const mac = activity === "chat";
+        const to = activity
+          ? new T.Vector3(mac ? -37 : 26.5, mac ? 94 : 92, mac ? 26 : 6)
+          : rest;
+        const dest = activity
+          ? Math.min(
+              mac ? 6.6 : 5.25,
+              (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
+                ((mac ? 25 : 32) * Math.max(1, 1 / camera.aspect)),
+            )
+          : 1;
+        approach = {
+          start: performance.now(),
+          from: axis.clone(),
+          to,
+          zoom: camera.zoom,
+          dest,
+          done: resolve,
+        };
+        schedule();
+      }),
+  );
   let previous = 0;
   function draw(now: number) {
     const ease = reduced.matches
@@ -121,21 +163,38 @@ async function start() {
       if (Math.abs(o.position.z - dest) > 0.02) moving = true;
       else o.position.z = dest;
     }
+    if (approach) {
+      const t = reduced.matches
+        ? 1
+        : T.MathUtils.clamp((now - approach.start) / 440, 0, 1);
+      const mix = t * t * (3 - 2 * t);
+      axis.lerpVectors(approach.from, approach.to, mix);
+      camera.zoom = T.MathUtils.lerp(approach.zoom, approach.dest, mix);
+      camera.updateProjectionMatrix();
+      if (t === 1) {
+        approach.done();
+        approach = undefined;
+      } else moving = true;
+    }
     const px = camera.position.x,
       py = camera.position.y;
     camera.position.set(
-      reduced.matches ? 0 : pointer.x * 3,
-      44 + (reduced.matches ? 0 : pointer.y * 2),
+      axis.x + (reduced.matches ? 0 : (pointer.x * 3) / camera.zoom),
+      axis.y + 1 + (reduced.matches ? 0 : (pointer.y * 2) / camera.zoom),
       335,
     );
-    if (!reduced.matches && camera.matrixWorld.elements[14]) {
+    if (
+      !reduced.matches &&
+      axis.equals(rest) &&
+      camera.matrixWorld.elements[14]
+    ) {
       camera.position.x = T.MathUtils.lerp(px, camera.position.x, ease);
       camera.position.y = T.MathUtils.lerp(py, camera.position.y, ease);
       moving ||=
         Math.abs(px - camera.position.x) + Math.abs(py - camera.position.y) >
         0.005;
     }
-    camera.lookAt(0, 43, 15);
+    camera.lookAt(axis);
     renderer.render(scene, camera);
     if (moving) schedule();
   }
@@ -237,30 +296,71 @@ async function start() {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) update();
   });
+  // A single nearest-hit test prevents a camera or cartridge opening the
+  // picture behind it. The three rolls get a small touch margin.
+  const actions = new Map<T.Object3D, string>([
+    [medium, "pentax"],
+    [m6, "leica"],
+    [printFrame, "bridge"],
+    [mushroom, "lamp"],
+    [portra, "portra"],
+    [gold, "gold"],
+    [cinestill, "cinestill"],
+  ]);
+  for (const object of top.children)
+    if (object.name === "chat" || object.name === "chess")
+      actions.set(object, object.name);
+  const labels: Record<string, string> = {
+    chat: "Open chat",
+    chess: "Play chess",
+    pentax: "Pentax 67",
+    leica: "Leica M6",
+    portra: "Portra 800",
+    gold: "Kodak Gold",
+    cinestill: "CineStill 800T",
+    bridge: "Monachil",
+  };
+  top.updateMatrixWorld(true);
+  const regions = Array.from(actions, ([object, action]) => {
+    const box = new T.Box3().setFromObject(object, true);
+    if (object === portra || object === cinestill || object === gold)
+      box.expandByScalar(0.55);
+    return { box, object, action };
+  });
+  const point = new T.Vector3();
   function pick(e: MouseEvent) {
+    if (menu.busy || approach) return;
     const r = canvas.getBoundingClientRect();
     pointer.set(
       ((e.clientX - r.left) / r.width) * 2 - 1,
       1 - ((e.clientY - r.top) / r.height) * 2,
     );
     ray.setFromCamera(pointer, camera);
-    const book = ray.intersectObjects(targets, false)[0]?.object;
-    const hit = book
-      ? interactive[targets.findIndex((target) => target === book)].o
-      : ray.intersectObject(mushroom).length
-        ? mushroom
-        : ray.intersectObject(printFrame).length
-          ? printFrame
-          : undefined;
-    active = hit;
-    canvas.style.cursor = hit ? "pointer" : "";
+    const book = ray.intersectObjects(targets, false)[0];
+    let distance = book?.distance ?? Infinity;
+    active = book
+      ? interactive[targets.indexOf(book.object as (typeof targets)[number])].o
+      : undefined;
+    for (const { box, object } of regions) {
+      if (!ray.ray.intersectBox(box, point)) continue;
+      const d = point.distanceTo(ray.ray.origin);
+      if (d < distance) {
+        active = object;
+        distance = d;
+      }
+    }
+    canvas.style.cursor = active ? "pointer" : "";
+    const action = active && actions.get(active);
     const hint = el("hint");
-    hint.hidden = !book;
-    hint.textContent =
-      book && hit
-        ? links[hit.userData.postIndex].querySelector(".post-title")!
+    hint.textContent = action
+      ? labels[action] || ""
+      : active
+        ? links[active.userData.postIndex].querySelector(".post-title")!
             .textContent
         : "";
+    hint.hidden =
+      !hint.textContent ||
+      (e instanceof PointerEvent && e.pointerType === "touch");
     schedule();
   }
   canvas.onpointermove = pick;
@@ -271,13 +371,14 @@ async function start() {
     schedule();
   };
   canvas.onclick = (e) => {
+    if (menu.busy || approach) return;
     pick(e);
-    if (active === mushroom) toggle();
-    else if (active === printFrame)
-      document.querySelector<HTMLAnchorElement>("#photography a")?.click();
-    else if (active) links[active.userData.postIndex].click();
+    if (!active) return;
+    const action = actions.get(active);
+    if (action === "lamp") toggle();
+    else if (action) void menu.launch(action);
+    else links[active.userData.postIndex].click();
   };
-
   new ResizeObserver(resize).observe(canvas);
   resize();
   update();

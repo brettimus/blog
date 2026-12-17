@@ -1,0 +1,31 @@
+# Shelf review procedure
+
+Use one goal per change. Record the starting commit, device, time on the shelf clock and one visible defect. Keep a before and after capture at the same size and hour.
+
+## Repeat the test
+
+Run bun run verify and then bun run preview from the repository root.
+In a second terminal, run the following against the local preview only. These tests write messages and move pieces.
+
+```sh
+cd apps/blog
+bun worker/check.ts 8894
+bun scripts/rooms.ts 8894 "$(mktemp -d)"
+```
+
+Use a fresh preview data directory if the local game is over. Check reconnects, expired history and stale moves. The public chat keeps up to 50 messages for two hours. Chess retains its position between visits.
+
+## Review a change
+
+1. Give one agent the material or animation change. Give another the interaction test. Keep their files separate.
+2. Record a cold load, fast hover, object selection and return at morning, noon and night. Capture the phone layout, reduced motion and disabled WebGL. Check the first and last frame for jumps. Compare frame times and download size with the starting commit.
+3. In Herdr, give Yogy (yogy) the two captures without labels. Ask which looks more natural and why. Ask Clyde (clyde) to identify the first frame where motion breaks. Share public assets and synthetic test data only.
+4. Keep a change if it fixes the defect without new flicker, hit area errors or keyboard traps. Repeat the tests. Record the result in the commit.
+5. Coordinate with the gallery owner. Scan the outgoing Git range for secrets. Release from the tested commit. Check live connections without sending public messages or changing the board.
+
+## Next experiments in order
+
+- Trace the Pentax cap edge at three lighting angles. Add fine wear only where the rim catches light. Reject sparkle on pointer movement.
+- Let the camera viewfinder reveal the next verified frame. Preload only that frame and preserve focus on return.
+- Give the plant a shared watering state with a daily limit. Test simultaneous visitors and provide a still pose for reduced motion.
+- Try a rain shadow on the wall at dusk. Stop drawing when hidden and compare idle GPU use before keeping it.

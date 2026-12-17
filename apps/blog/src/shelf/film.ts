@@ -1,4 +1,6 @@
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 type Stock = "Portra" | "Gold" | "CineStill";
 
@@ -58,6 +60,32 @@ function wrapper(stock: Stock) {
   c.fillStyle = dark;
   for (let i = 0; i < 44; i++)
     c.fillRect(109, 16 + i * 8, 72, 2 + ((i * 7) % 5));
+  // Printed enamel grain and fine scratches where the cassette rubs the camera.
+  let seed = stock.charCodeAt(0);
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pixels = c.getImageData(0, 0, 768, 384);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const grain = (random() - 0.5) * 24;
+    for (let j = 0; j < 3; j++) pixels.data[i + j] += grain;
+  }
+  c.putImageData(pixels, 0, 0);
+  for (let i = 0; i < 180; i++) {
+    c.strokeStyle = random() < 0.5 ? "#fffce554" : "#301d183d";
+    c.lineWidth = random() * 1.5;
+    const x = random() * 768;
+    const y = 192 + (i % 2 ? 1 : -1) * 192 * (1 - random() ** 3);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + random() ** 3 * 38, y + random() * 5);
+    c.stroke();
+  }
+  const shade = c.createLinearGradient(0, 0, 0, 384);
+  shade.addColorStop(0, "#160d0599");
+  shade.addColorStop(0.055, "#160d0500");
+  shade.addColorStop(0.95, "#160d0500");
+  shade.addColorStop(1, "#160d05ab");
+  c.fillStyle = shade;
+  c.fillRect(0, 0, 768, 384);
   const texture = new T.CanvasTexture(label);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -65,16 +93,79 @@ function wrapper(stock: Stock) {
 }
 
 const enamel = new T.MeshStandardMaterial({
-  color: "#242326",
-  roughness: 0.36,
-  metalness: 0.48,
+  color: "#39373a",
+  roughness: 0.32,
+  metalness: 0.46,
 });
-const spool = new T.MeshStandardMaterial({ color: "#151517", roughness: 0.63 });
+const spool = new T.MeshStandardMaterial({ color: "#252528", roughness: 0.53 });
 const rim = new T.MeshStandardMaterial({
-  color: "#484548",
-  metalness: 0.72,
-  roughness: 0.31,
+  color: "#858182",
+  metalness: 0.65,
+  roughness: 0.27,
 });
+
+// Both pressings are stamped from the same die. Merge by finish and
+// reuse the geometries for all three rolls, including their light traps.
+function turned(profile: number[][]) {
+  return new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r, y)),
+    40,
+  );
+}
+const pressing = turned([
+  [1.18, 1.92],
+  [1.23, 1.92],
+  [1.26, 1.94],
+  [1.26, 2.035],
+  [1.24, 2.065],
+  [1.18, 2.065],
+  [1.145, 2.025],
+  [1.1, 2.002],
+  [1.02, 2.002],
+  [0.99, 2.027],
+  [0.96, 2.04],
+  [0.92, 2.04],
+  [0.88, 2.01],
+  [0.72, 2.01],
+  [0.675, 2.065],
+  [0.61, 2.065],
+  [0.57, 2.047],
+  [0.54, 2.02],
+  [0.53, 1.96],
+  [0, 1.96],
+]);
+const shell = mergeGeometries([
+  pressing.toNonIndexed(),
+  pressing.toNonIndexed().rotateX(Math.PI),
+  ...[-0.11, 0.11].map((z) =>
+    new RoundedBoxGeometry(0.52, 3.8, 0.18, 1, 0.05).translate(-1.35, 0, z),
+  ),
+]);
+const bead = new T.TorusGeometry(1.235, 0.035, 6, 40).rotateX(Math.PI / 2);
+const edges = mergeGeometries([
+  bead.clone().translate(0, 2.056, 0),
+  bead.translate(0, -2.056, 0),
+]);
+const spindle = mergeGeometries([
+  turned([
+    [0.54, 1.95],
+    [0.56, 2.05],
+    [0.54, 2.09],
+    [0.54, 2.51],
+    [0.52, 2.55],
+    [0.49, 2.57],
+    [0.4, 2.57],
+    [0.37, 2.54],
+    [0.37, 1.96],
+  ]),
+  new T.BoxGeometry(0.115, 0.47, 0.74).translate(0, 2.19, 0),
+  new T.CylinderGeometry(0.55, 0.53, 0.1, 32).translate(0, -2, 0),
+  ...Array.from({ length: 16 }, (_, i) =>
+    new T.BoxGeometry(0.055, 0.37, 0.036)
+      .translate(0, 2.29, 0.541)
+      .rotateY((i * Math.PI) / 8),
+  ),
+]);
 
 export function film(stock: Stock, angle: number, lying = false) {
   const group = new T.Group();
@@ -90,38 +181,11 @@ export function film(stock: Stock, angle: number, lying = false) {
     }),
   );
   roll.add(barrel);
-  // Rolled metal end caps, with the hollow plastic spindle proud of one end.
-  for (const sign of [-1, 1]) {
-    const cap = new T.Mesh(
-      new T.CylinderGeometry(1.26, 1.26, 0.16, 40),
-      enamel,
-    );
-    cap.position.y = sign * 1.98;
-    const bead = new T.Mesh(new T.TorusGeometry(1.225, 0.046, 6, 40), rim);
-    bead.rotation.x = Math.PI / 2;
-    bead.position.y = sign * 2.045;
-    roll.add(cap, bead);
-  }
-  const axle = new T.Mesh(
-    new T.LatheGeometry(
-      [
-        [0.56, 2.04],
-        [0.56, 2.52],
-        [0.52, 2.57],
-        [0.39, 2.57],
-        [0.37, 2.52],
-        [0.37, 2.04],
-      ].map(([r, y]) => new T.Vector2(r, y)),
-      32,
-    ),
-    spool,
+  roll.add(
+    new T.Mesh(shell, enamel),
+    new T.Mesh(edges, rim),
+    new T.Mesh(spindle, spool),
   );
-  roll.add(axle);
-  for (const z of [-0.11, 0.11]) {
-    const lip = new T.Mesh(new T.BoxGeometry(0.52, 3.8, 0.18), enamel);
-    lip.position.set(-1.35, 0, z);
-    roll.add(lip);
-  }
   if (lying) {
     group.rotation.order = "YXZ";
     group.rotation.z = -Math.PI / 2;

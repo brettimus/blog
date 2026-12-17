@@ -1,4 +1,4 @@
-import { shelfBundle } from "./bundle";
+import { scripts, shelfBundle } from "./bundle";
 import { pages } from "./build";
 import { readPosts } from "./posts";
 import { watch } from "node:fs";
@@ -22,10 +22,13 @@ const server = Bun.serve({
           request.url,
         ),
       );
-    if (path === "/shelf.js")
-      return new Response(await shelfBundle(), {
-        headers: { "Content-Type": "text/javascript" },
-      });
+    if (Object.hasOwn(scripts, path))
+      return new Response(
+        await shelfBundle(scripts[path as keyof typeof scripts]),
+        {
+          headers: { "Content-Type": "text/javascript" },
+        },
+      );
     if (output.has(path + "/"))
       return Response.redirect(new URL(path + "/", request.url));
     const body = output.get(path);
