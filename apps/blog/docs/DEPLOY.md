@@ -10,7 +10,7 @@ bun run preview
 
 Preview builds production files and starts a local server. No login is necessary.
 To select another port after the build, run
-`cd apps/blog && bun run cf dev --port 8894` from the root.
+`cd apps/blog && bun run cf dev --port 8895` from the root.
 Use `bun run cf build` inside the blog directory to check asset packaging without publishing.
 
 ## Account selection

@@ -1,6 +1,6 @@
 # Visual Inspection
 
-Capture screenshots of the local Astro dev server to visually inspect your work.
+Capture screenshots of the local Bun dev server to visually inspect your work.
 
 ## Instructions
 

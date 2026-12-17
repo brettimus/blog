@@ -1,62 +1,50 @@
-# Astro Starter Kit: Blog
+# boots.lol
+
+Run from the repository root with Bun 1.4.5. Use Node 24 for Cloudflare and Playwright tooling.
 
 ```sh
-bun create astro@latest -- --template blog
+bun install --frozen-lockfile
+bun --cwd apps/blog run playwright install chromium
+bun run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open http://127.0.0.1:8007. Set PORT to change it. Refresh the browser after edits.
+The local server includes drafts. Run these checks from a second terminal.
 
-Features:
-
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and OpenGraph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+```sh
+bun --filter brett-blog smoke --dev
+bun --filter brett-blog screenshot --all --mobile --port=8007
+bun run format
+bun run verify
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Verification runs format checks, lint, type checks, Bun tests, a clean production build and Chromium checks against dist on a temporary local port.
+For a [local Cloudflare preview](docs/DEPLOY.md), run `bun run preview` and then `bun --filter brett-blog smoke --port=8894` in another terminal.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Publishing
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+Add trusted Markdown or MDX in src/content/blog. MDX can execute code during the build.
+Use letters, digits, hyphens and underscores in each file stem. The path under this directory becomes the article path under /blog/.
+Put images in public and use root-relative URLs. The build copies assets unchanged.
 
-Any static assets, like images, can be placed in the `public/` directory.
+```md
+---
+title: "A short note"
+description: "A useful link"
+pubDate: "2026-12-17"
+draft: true
+---
+```
 
-## 🧞 Commands
+Optional fields include updatedDate and heroImage. Remove draft or set it to false to publish.
+Run `bun run build` to replace apps/blog/dist. The build selects posts once for HTML, RSS and sitemaps.
 
-All commands are run from the root of the project, from a terminal:
+## Creative refresh
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
+Start with src/pages/index.tsx and src/styles/global.css. Shared components live in src/components.
+src/render.tsx assembles the document. src/build.ts lists the routes and generates XML.
+React renders static HTML at build time. The browser receives no application JavaScript.
+For interactive features, add a browser entry point with Bun.build and mount it only where needed.
+Consider a client router if several screens need shared state across navigations.
 
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+See the [design system](docs/DESIGN_SYSTEM.md) and [migration report](docs/MIGRATION.md).
