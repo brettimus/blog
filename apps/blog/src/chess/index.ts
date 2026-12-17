@@ -104,6 +104,9 @@ export function openChess() {
     cells[i].focus({ preventScroll: true });
   }
   function render() {
+    const origins = new Set(
+      playable() ? board.moves({ verbose: true }).map((move) => move.from) : [],
+    );
     const moves = selected
       ? board.moves({ square: selected, verbose: true })
       : [];
@@ -126,10 +129,7 @@ export function openChess() {
         "check",
         piece?.type === "k" && piece.color === board.turn() && board.isCheck(),
       );
-      cell.classList.toggle(
-        "movable",
-        !!piece && piece.color === board.turn() && playable(),
-      );
+      cell.classList.toggle("movable", origins.has(pos));
       cell.setAttribute(
         "aria-label",
         pos +
