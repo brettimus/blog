@@ -19,7 +19,7 @@ const photos = [
   ],
   [
     "shutters",
-    "Greece",
+    "Amorgos",
     "S2 · 2023",
     "Faded blue paint peels from wooden shutters.",
   ],
@@ -29,7 +29,7 @@ const photos = [
     "S2 · 2023",
     "A tortoiseshell cat looks up through the railings.",
   ],
-  ["shore", "Greece", "S2 · 2023", "Sunlight on the water below a rocky path."],
+  ["shore", "Ikaria", "S2 · 2023", "Sunlight on the water below a rocky path."],
   [
     "steps",
     "Málaga",
