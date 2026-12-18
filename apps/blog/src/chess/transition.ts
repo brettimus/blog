@@ -55,7 +55,7 @@ export function presentBoard(
     const move = (layer: HTMLElement, from: string, to: string) =>
       layer.animate(
         [
-          { transform: from, easing: "cubic-bezier(.46,0,.29,1)" },
+          { transform: from, easing: "cubic-bezier(.54,0,.33,1)" },
           { transform: to, offset: cut },
           { transform: to },
         ],
@@ -124,7 +124,11 @@ export function presentBoard(
     if (!reduced.matches) {
       if (tracks.length) {
         // Reverse from the current frame, including an early Escape.
-        for (const a of tracks) a.reverse();
+        for (const a of tracks) {
+          a.reverse();
+          // Return faster without changing the order or the registration.
+          a.updatePlaybackRate(-1.4);
+        }
       } else {
         tracks.push(
           dialog.animate([{ opacity: 1 }, { opacity: 0 }], {

@@ -33,3 +33,9 @@ Use a fresh preview data directory if the local game is over. Check reconnects, 
 ## Mac ideas for later
 
 Keep the shared room for now. Consider a private contact form or an optional puzzle that reveals a way to contact Brett. Provide a direct accessible route. Decide how to handle spam and message retention before implementation.
+
+## Chess motion check
+
+On a desktop with motion enabled, record a click on the shelf board. The zoom takes 590 ms. Compare the rank numbers, square edges and hinge during the next 330 ms. Only opacity should change during the dissolve. The return plays the same sequence in reverse at 1.4 times the speed. Press Escape at several points during entry to check for a jump.
+
+The room test samples the zoom and opacity on each animation frame. Its screen coordinates assume a 1080 × 720 viewport and the current shelf position. Update the reference points after a change to the shelf geometry. Also check a phone in portrait and landscape. If the viewport changes during play, the old crop is invalid and the game fades directly to the resized shelf.

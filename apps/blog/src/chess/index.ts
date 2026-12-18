@@ -313,6 +313,19 @@ export function openChess(source?: () => BoardSource) {
       selected = undefined;
       promotion = undefined;
       render();
+      // A slow connection can deliver the first position after the
+      // transition. Reveal the real pieces without staging a false position.
+      if (
+        !previous &&
+        !dialog.hasAttribute("data-moving") &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        for (const piece of grid.querySelectorAll("svg"))
+          piece.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 150,
+            easing: "ease-out",
+          });
+      }
       if (
         previous &&
         next.lastMove &&
