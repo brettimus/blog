@@ -116,6 +116,7 @@ body {background:var(--plaster);color:var(--ink);font-family:var(--type)}
 main.home {width:860px;padding:3rem 0 1rem}
 .home :is(h1,h2,h3,a,.post-date,.post-title),.home .intro p,footer :is(.copyright,.social-links a,.separator) {color:inherit}
 .home .intro {text-align:center;margin-bottom:4rem}
+.home .intro .portrait {display:block;width:clamp(220px,32vw,360px);max-width:100%;height:auto;margin:0 auto 1.25rem}
 .home .intro h1 {font-size:clamp(2.15rem,6vw,4.7rem);font-weight:500;letter-spacing:-.05em;margin-bottom:1rem}
 .home .intro p {margin:0 auto;font-size:clamp(1rem,1.6vw,1.15rem);text-wrap:balance}
 .home a,footer .social-links a {text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}

@@ -69,6 +69,15 @@ export default function Home({ posts }: { posts: Post[] }) {
       <script type="module" src="/shelf.js" />
       <main className="home">
         <section className="intro" id="intro">
+          <img
+            className="portrait"
+            src="/boots.svg"
+            width="1220"
+            height="768"
+            loading="lazy"
+            decoding="async"
+            alt="Brett in a green sweater looking over his laptop"
+          />
           <h1>people call me boots</h1>
           <p>
             i work at a developer tooling startup (
