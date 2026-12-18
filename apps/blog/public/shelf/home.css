@@ -200,6 +200,8 @@ footer .social-links a {font-family:inherit}
   .photo-row:not(:has(>a:nth-child(3))) {flex-direction:column}
   .home .photo-row:not(:has(>a:nth-child(3))) a {flex-basis:auto}
   .home .photo-row:has(>a:nth-child(3)) a:first-child {flex:0 0 100%}
+  #album-selected .photo-row:has(a[href="/film/monachil.webp"]) {flex-direction:row}
+  #album-selected .photo-row:has(a[href="/film/monachil.webp"]) a {flex-basis:0}
   .photo-row span {font-size:.9rem;gap:.45em}
 }
 html:has(#viewer[open]) {overflow:hidden}

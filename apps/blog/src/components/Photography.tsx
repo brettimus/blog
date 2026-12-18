@@ -777,7 +777,7 @@ const photos = {
     height: 752,
   },
   swimmers: {
-    title: "Go swimming in your suit",
+    title: "Swimming Suits",
     stock: "Pentax 67 · Kodak Gold 200 · 2022",
     alt: "Two figures stand on the edge of a jetty overlooking golden water.",
     width: 940,
@@ -1155,14 +1155,14 @@ const curatedAlbums: Album[] = [
     id: "selected",
     title: "Selected",
     rows: [
-      ["monachil", "willows", "payphones"],
-      ["shutters", "steps"],
+      ["lights"],
+      ["monachil", "willows"],
+      ["payphones", "shutters"],
       ["repair"],
-      ["velvia", "flare"],
+      ["velvia", "green-dots"],
       ["fallow"],
       ["giant", "lighthouse"],
       ["swimmers"],
-      ["green-dots", "lights"],
     ],
   },
   {
