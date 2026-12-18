@@ -1,8 +1,7 @@
 import * as T from "three";
 import type { BoardSource } from "../chess/transition";
 
-// Project the printed squares, including the tilt of the shelf board and
-// pointer parallax. Positions are in CSS pixels from the canvas centre.
+// Project the tilted board's printed squares in CSS pixels from the canvas centre.
 export function boardView(
   renderer: T.WebGLRenderer,
   scene: T.Scene,

@@ -28,7 +28,7 @@ async function start() {
   );
   const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
-  // Pointer parallax changes only the view, so reuse the light's depth map.
+  // Only moving books or changing the light invalidates the depth map.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
@@ -152,7 +152,6 @@ async function start() {
   menu.setFocus((activity) => {
     if (!activity) return travel(rest, 1, 440);
     active = undefined;
-    pointer.set(0, 0);
     const zoom = Math.min(
       5.2,
       (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
@@ -167,8 +166,7 @@ async function start() {
       : 1 - Math.exp(-Math.min(now - previous, 40) / 60);
     previous = now;
     request = 0;
-    // A close-up uses the exact pose captured on click. Freeze parallax
-    // and timer updates until the original view is visible again.
+    // Keep the original frame behind the chess close-up.
     if (room.hasAttribute("data-playing")) return;
     let moving = false;
     for (const { o, z } of interactive) {
@@ -198,35 +196,14 @@ async function start() {
         approach = undefined;
       } else moving = true;
     }
-    const px = camera.position.x,
-      py = camera.position.y;
-    camera.position.set(
-      axis.x + (reduced.matches ? 0 : (pointer.x * 3) / camera.zoom),
-      axis.y + 1 + (reduced.matches ? 0 : (pointer.y * 2) / camera.zoom),
-      335,
-    );
-    if (
-      !reduced.matches &&
-      axis.equals(rest) &&
-      camera.matrixWorld.elements[14]
-    ) {
-      camera.position.x = T.MathUtils.lerp(px, camera.position.x, ease);
-      camera.position.y = T.MathUtils.lerp(py, camera.position.y, ease);
-      moving ||=
-        Math.abs(px - camera.position.x) + Math.abs(py - camera.position.y) >
-        0.005;
-    }
+    camera.position.set(axis.x, axis.y + 1, 335);
     camera.lookAt(axis);
     renderer.render(scene, camera);
     if (resized) {
       resized = false;
       menu.map.layout();
     }
-    if (active && !hint.hidden) {
-      anchor.clone().project(camera).toArray(coords);
-      hint.style.left = (coords[0] + 1) * 50 + "%";
-      hint.style.top = (1 - coords[1]) * 50 + "%";
-    }
+    if (active && !hint.hidden) positionHint();
     if (moving) schedule();
   }
   function schedule() {
@@ -375,8 +352,18 @@ async function start() {
     bridge: new T.Box3().setFromObject(printFrame).getCenter(new T.Vector3()),
   };
   const hint = el("hint"),
-    anchor = new T.Vector3(),
-    coords: number[] = [];
+    anchor = new T.Vector3();
+  function positionHint() {
+    point.copy(anchor).project(camera);
+    hint.style.left = (point.x + 1) * 50 + "%";
+    hint.style.top = (1 - point.y) * 50 + "%";
+  }
+  // Hover labels are DOM elements. Only a book moves the geometry.
+  function setHover(next?: T.Object3D) {
+    if (active === next) return;
+    if (interactive.some(({ o }) => o === active || o === next)) schedule();
+    active = next;
+  }
   function pick(e: MouseEvent) {
     const last = active;
     if (menu.busy || approach) return;
@@ -388,21 +375,22 @@ async function start() {
     ray.setFromCamera(pointer, camera);
     const book = ray.intersectObjects(targets, false)[0];
     let distance = book?.distance ?? Infinity;
-    active = book
+    let hit: T.Object3D | undefined = book
       ? interactive[targets.indexOf(book.object as (typeof targets)[number])].o
       : undefined;
     for (const { box, object } of regions) {
       if (!ray.ray.intersectBox(box, point)) continue;
       const d = point.distanceTo(ray.ray.origin);
       if (d < distance) {
-        active = object;
+        hit = object;
         distance = d;
       }
     }
+    setHover(hit);
+    if (last === active && (!active || !hint.hidden)) return;
     canvas.style.cursor = active ? "pointer" : "";
     const action = active && actions.get(active);
     if (action === "chess") menu.warmChess();
-    if (last === active && !hint.hidden) return schedule();
     if (active) {
       const box =
         regions.find((r) => r.object === active)?.box ??
@@ -410,6 +398,7 @@ async function start() {
       box.getCenter(anchor);
       anchor.y = box.max.y;
       anchor.z = box.max.z;
+      positionHint();
     }
     hint.textContent = action
       ? labels[action] || ""
@@ -438,14 +427,12 @@ async function start() {
         { duration: 215, easing: "ease-out" },
       );
     }
-    schedule();
   }
   canvas.onpointermove = pick;
   canvas.onpointerleave = () => {
-    active = undefined;
-    if (!menu.busy) pointer.set(0, 0);
-    el("hint").hidden = true;
-    schedule();
+    setHover();
+    canvas.style.cursor = "";
+    hint.hidden = true;
   };
   canvas.onclick = (e) => {
     if (menu.busy || approach) return;
