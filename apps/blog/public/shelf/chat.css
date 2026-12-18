@@ -48,7 +48,6 @@ html:has(#boots-chat[open]) {overflow:hidden}
 #boots-chat button:disabled {color:var(--dim);cursor:default}
 #boots-chat :is(.chat-bar,label,.chat-prompt) {display:flex;align-items:center;gap:12px}
 #boots-chat .chat-bar {border-bottom:1px solid var(--line);font-size:16px}
-#boots-chat #chat-title {color:var(--bright);font-weight:bold}
 #chat-status {margin-right:auto;font-size:12px;color:#ffd69c}
 #chat-status::before {content:"● ";font-size:11px}
 #boots-chat[data-online=true] #chat-status {color:var(--green)}

@@ -7,7 +7,6 @@
 #room nav .neon:first-child{margin-right:auto;font:600 clamp(24px,2.4vw,38px)/1 var(--type);letter-spacing:-.055em;text-transform:none}
 #room nav a:hover{text-decoration:underline}
 #clock,#hint{position:absolute;bottom:3%;right:3%;text-align:right}
-#hint{font:14px system-ui;border:none;border-radius:20px;padding:9px 14px;background:#fff9eddb;color:#312318}
 #room button,#room input{cursor:pointer;accent-color:#903a20}
 /* Etched directly into the wall. Keep the full touch area transparent. */
 #clock {
@@ -47,7 +46,6 @@
 }
 #panel input::-moz-range-thumb {width:9px;height:9px;background:var(--ink);border:none;border-radius:50%}
 #clock :focus-visible {outline:1px solid var(--ink);outline-offset:-3px}
-#hint{right:auto;left:3%;max-width:52%;text-align:left;pointer-events:none}
 #projects{margin-bottom:3rem}
 #room nav{max-width:none}
 #room{height:100svh;overflow:hidden;background:radial-gradient(ellipse at 34% 30%,#f6e1ca,#c89e84)}
@@ -218,9 +216,7 @@ html:has(#viewer[open]) {overflow:hidden}
 #shelf-links button {justify-content:space-between;padding:0 12px;width:100%;border-radius:4px}
 #shelf-links button:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
 #shelf-links span {font-size:12px;opacity:.78}
-#room #hint {left:50%;bottom:calc(3% + 6px);transform:translateX(-50%);white-space:nowrap;max-width:90%;font:500 13px var(--type);background:var(--print);color:var(--ink);box-shadow:0 2px 6px #0001}
 #room:has(#panel:not([hidden])) #explore,#room:has(#panel:not([hidden])) #hint {visibility:hidden}
-@media(max-width:600px){#room #hint{bottom:calc(3% + 54px)}}
 /* Always show the still if WebGL or the module is unavailable. */
 html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
 @keyframes reveal-control {from{opacity:0}to{opacity:1}}
@@ -229,4 +225,18 @@ html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto
 }
 @media(prefers-reduced-motion:reduce){
   #room.ready canvas{animation:none}
+}
+#room #hint {
+  pointer-events:none;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,calc(-100% - 13px));
+  width:max-content;max-width:min(36vw,230px);text-align:center;text-wrap:balance;
+  font:600 13px/1.2 var(--type);letter-spacing:.025em;color:#29221b;
+  text-shadow:0 0 3px #fff7eb,0 0 8px #fff7eb,0 0 14px #fff7eb;
+}
+#hint::after {content:"";position:absolute;left:50%;top:calc(100% + 3px);width:1px;height:8px;background:currentColor;opacity:.7}
+html[data-shelf=night] #room #hint {color:#fff7e8;text-shadow:0 0 2px #ffae55,0 0 7px #ffad58,0 0 16px #ff954b}
+@media (prefers-reduced-motion:no-preference) {
+  :is(#boots-chat,#chess)[open],:is(#boots-chat,#chess)[open]::backdrop {animation:room-dissolve 280ms ease-out both}
+  :is(#boots-chat,#chess)[data-leaving],:is(#boots-chat,#chess)[data-leaving]::backdrop {animation:room-return 240ms ease-in both;pointer-events:none}
+  @keyframes room-dissolve {from{opacity:0}}
+  @keyframes room-return {to{opacity:0}}
 }

@@ -21,12 +21,18 @@ export function explore() {
   document.addEventListener("pointerdown", (event) => {
     if (!menu.contains(event.target as Node)) expand(false);
   });
+  let returning = false;
+  document.addEventListener("boots:return", () => {
+    returning = true;
+    void focus();
+  });
   function exit() {
     if (!busy) return;
     token++;
     busy = false;
     menu.removeAttribute("aria-busy");
-    void focus();
+    if (!returning) void focus();
+    returning = false;
   }
   document.addEventListener("boots:exit", exit);
   document.addEventListener("keydown", (event) => {
@@ -40,6 +46,7 @@ export function explore() {
   async function launch(action: string) {
     if (busy) return;
     hint.hidden = true;
+    hint.removeAttribute("style");
     if (!list.hidden) {
       expand(false);
       trigger.focus({ preventScroll: true });

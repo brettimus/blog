@@ -1,3 +1,4 @@
+import { roomExit } from "../room-dialog";
 import { Chess, type Square, type PieceSymbol, type Color } from "chess.js";
 import { carving, veneer } from "./wood";
 
@@ -33,7 +34,7 @@ export function openChess() {
  <div class="game">
   <div class="game-head">
     <button class="game-close" aria-label="Close chess and return to shelf" autofocus>← shelf</button>
-    <div><div class="game-live">Shared board</div><div class="game-turn" role="status">Connecting…</div></div>
+    <div><div class="game-turn" role="status">Connecting…</div></div>
 
   </div>
   <div class="game-frame">
@@ -41,7 +42,7 @@ export function openChess() {
     <div class="game-promote" role="group" aria-label="Choose promotion" hidden></div>
   </div>
   <div class="game-foot">
-    <span id="game-help">Anyone can play either side. Select a piece, then its destination.</span>
+    <span id="game-help"><button type="button" class="game-info" aria-expanded="false" aria-controls="game-rules">IT’S CHAOS! ⓘ</button><span id="game-rules" hidden>Anyone can play either side.</span></span>
     <button class="game-flip" aria-pressed="false" aria-label="Flip board">⇄ flip</button>
     <button class="game-new" hidden>New game</button>
   </div>
@@ -52,8 +53,7 @@ export function openChess() {
   const grid = node("grid"),
     promote = node("promote"),
     again = node<HTMLButtonElement>("new"),
-    turn = node("turn"),
-    live = node("live");
+    turn = node("turn");
   const board = new Chess();
   const cells = Array.from({ length: 64 }, (_, i) => {
     const cell = document.createElement("button");
@@ -95,7 +95,7 @@ export function openChess() {
   const connected = () =>
     socket?.readyState === WebSocket.OPEN &&
     !!state &&
-    live.classList.contains("online");
+    dialog.dataset.online === "true";
   const playable = () =>
     connected() && !pending && state?.status === "playing" && !promotion;
   function focus(i: number) {
@@ -301,7 +301,7 @@ export function openChess() {
         return;
       }
       attempts = 0;
-      live.classList.add("online");
+      dialog.dataset.online = "true";
       if (next.version === state?.version) {
         render();
         return;
@@ -334,7 +334,7 @@ export function openChess() {
       if (!dialog.open) return;
       clearTimeout(timeout);
       pending = false;
-      live.classList.remove("online");
+      dialog.dataset.online = "false";
       selected = undefined;
       promotion = undefined;
       clearDrag();
@@ -345,9 +345,12 @@ export function openChess() {
       render();
     };
   }
-  node("close").onclick = () => dialog.close();
-  dialog.onclick = (e) => {
-    if (e.target === dialog) dialog.close();
+  node("close").onclick = roomExit(dialog);
+  const info = node("info"),
+    rules = dialog.querySelector<HTMLElement>("#game-rules")!;
+  info.onclick = () => {
+    rules.hidden = !rules.hidden;
+    info.setAttribute("aria-expanded", String(!rules.hidden));
   };
   again.onclick = () => send();
   dialog.onclose = () => {

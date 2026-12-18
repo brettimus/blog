@@ -49,6 +49,12 @@ assert.equal((await c.next()).type, "history");
 assert.equal((await d.next()).type, "history");
 const text = crypto.randomUUID();
 const msg = { type: "message", text, name: "local-test", nonce: "test" };
+for (const name of [" BoOtS ", "1234567890123"]) {
+  c.send({ ...msg, name });
+  const denied = await c.next();
+  assert.equal(denied.message, "Invalid name or message.");
+  await Bun.sleep(2050);
+}
 c.send(msg);
 const echo = await c.next(),
   other = await d.next();

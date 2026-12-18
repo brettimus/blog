@@ -57,11 +57,16 @@ try {
   await a.fill("#panel input", "540");
   await a.click("#time");
   await pause(a, "room");
+  await a.mouse.move(370, 151);
+  await a.waitForSelector("#hint:not([hidden])");
+  await pause(a, "hover");
   await a.mouse.click(370, 151);
   await explore(b, "chat");
   for (const page of [a, b])
     await page.waitForSelector("#boots-chat[data-online=true]");
-  await a.fill("#boots-chat input[name=nick]", "visitor");
+  await a.fill("#boots-chat input[name=text]", "/user visitor");
+  await a.press("#boots-chat input[name=text]", "Enter");
+  assert.equal(await a.inputValue("#boots-chat input[name=nick]"), "visitor");
   const text = "hello from the shelf <3";
   await a.fill("#boots-chat input[name=text]", text);
   await a.press("#boots-chat input[name=text]", "Enter");
@@ -72,20 +77,26 @@ try {
     .waitFor();
   await pause(b, "chat-phone");
   await pause(a, "chat");
-  await a.keyboard.press("Escape");
+  await a.fill("#boots-chat input[name=text]", "/quit");
+  await a.press("#boots-chat input[name=text]", "Enter");
   await b.click("#chat-exit");
   await a.waitForTimeout(700);
+  await a.mouse.move(650, 145);
+  await pause(a, "hover-chess");
   await a.mouse.click(650, 145);
   await explore(b, "chess");
   for (const page of [a, b])
-    await page.waitForSelector("#chess .game-live.online");
+    await page.waitForSelector("#chess[data-online=true]", {
+      state: "attached",
+    });
   const turn = await b.locator(".game-turn").innerText();
   await a.locator(".game-grid .movable").first().click();
   await a.locator(".game-grid .target").first().click();
-  await b.waitForFunction(
-    (old) => document.querySelector(".game-turn")?.textContent !== old,
-    turn,
-  );
+  for (const page of [a, b])
+    await page.waitForFunction((old) => {
+      const t = document.querySelector(".game-turn")?.textContent;
+      return t && t !== old && t.includes("to move");
+    }, turn);
   assert.equal(
     await a.locator(".game-turn").innerText(),
     await b.locator(".game-turn").innerText(),

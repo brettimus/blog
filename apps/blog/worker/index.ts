@@ -1,3 +1,4 @@
+import { userError } from "../src/chat/user";
 import { DurableObject } from "cloudflare:workers";
 import { Chess } from "chess.js";
 
@@ -160,8 +161,7 @@ export class Room extends DurableObject<unknown> {
         type !== "message" ||
         typeof name !== "string" ||
         typeof text !== "string" ||
-        !/^[\p{L}\p{N} _.-]{1,24}$/u.test(name) ||
-        !name.trim() ||
+        userError(name) ||
         !text.trim() ||
         text.length > 280 ||
         /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(text)

@@ -131,11 +131,15 @@ async function start() {
           : rest;
         const dest = activity
           ? Math.min(
-              mac ? 6.6 : 5.25,
+              mac ? 5.2 : 4.1,
               (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
                 ((mac ? 25 : 32) * Math.max(1, 1 / camera.aspect)),
             )
           : 1;
+        if (activity) {
+          active = undefined;
+          pointer.set(0, 0);
+        }
         approach = {
           start: performance.now(),
           from: axis.clone(),
@@ -168,9 +172,15 @@ async function start() {
         ? 1
         : T.MathUtils.clamp((now - approach.start) / 440, 0, 1);
       const mix = t * t * (3 - 2 * t);
+      // Interpolate inverse magnification so the point of interest travels
+      // directly to the centre without first swinging towards the edge.
+      const weight =
+        (mix * approach.zoom) /
+        ((1 - mix) * approach.dest + mix * approach.zoom);
       axis.lerpVectors(approach.from, approach.to, mix);
-      camera.zoom = T.MathUtils.lerp(approach.zoom, approach.dest, mix);
+      camera.zoom = T.MathUtils.lerp(approach.zoom, approach.dest, weight);
       camera.updateProjectionMatrix();
+      if (approach.dest > 1 && t >= 0.68) approach.done();
       if (t === 1) {
         approach.done();
         approach = undefined;
@@ -196,6 +206,11 @@ async function start() {
     }
     camera.lookAt(axis);
     renderer.render(scene, camera);
+    if (active && !hint.hidden) {
+      anchor.clone().project(camera).toArray(coords);
+      hint.style.left = (coords[0] + 1) * 50 + "%";
+      hint.style.top = (1 - coords[1]) * 50 + "%";
+    }
     if (moving) schedule();
   }
   function schedule() {
@@ -328,7 +343,11 @@ async function start() {
     return { box, object, action };
   });
   const point = new T.Vector3();
+  const hint = el("hint"),
+    anchor = new T.Vector3(),
+    coords: number[] = [];
   function pick(e: MouseEvent) {
+    const last = active;
     if (menu.busy || approach) return;
     const r = canvas.getBoundingClientRect();
     pointer.set(
@@ -351,7 +370,15 @@ async function start() {
     }
     canvas.style.cursor = active ? "pointer" : "";
     const action = active && actions.get(active);
-    const hint = el("hint");
+    if (last === active && !hint.hidden) return schedule();
+    if (active) {
+      const box =
+        regions.find((r) => r.object === active)?.box ??
+        new T.Box3().setFromObject(active);
+      box.getCenter(anchor);
+      anchor.y = box.max.y;
+      anchor.z = box.max.z;
+    }
     hint.textContent = action
       ? labels[action] || ""
       : active
@@ -361,6 +388,16 @@ async function start() {
     hint.hidden =
       !hint.textContent ||
       (e instanceof PointerEvent && e.pointerType === "touch");
+    if (!hint.hidden && !reduced.matches) {
+      hint.getAnimations().forEach((a) => a.cancel());
+      hint.animate(
+        [
+          { opacity: 0, translate: "0 5px", scale: ".95" },
+          { opacity: 1, translate: "0 0", scale: "1" },
+        ],
+        { duration: 160, easing: "ease-out" },
+      );
+    }
     schedule();
   }
   canvas.onpointermove = pick;

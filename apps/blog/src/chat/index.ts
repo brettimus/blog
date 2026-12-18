@@ -1,3 +1,5 @@
+import { roomExit } from "../room-dialog";
+import { userError, userLimit } from "./user";
 type Line = { id: string; name: string; text: string; at: number };
 
 const lifetime = 2 * 60 * 60 * 1000;
@@ -24,17 +26,16 @@ export function openChat() {
   if (document.getElementById("boots-chat")) return;
   const dialog = document.createElement("dialog");
   dialog.id = "boots-chat";
-  dialog.setAttribute("aria-labelledby", "chat-title");
+  dialog.setAttribute("aria-label", "Public chat");
   dialog.setAttribute("aria-describedby", "chat-policy");
   // Only the static shell is HTML. User content always goes into text nodes.
   dialog.innerHTML = `
     <div class="crt">
       <div class="chat-bar">
-        <strong id="chat-title">#boots</strong>
         <span id="chat-status" role="status"></span>
         <button id="chat-exit" type="button" aria-label="Close chat">/quit</button>
       </div>
-      <div id="chat-policy">Public chat · Last 50 messages · 2h max</div>
+      <div id="chat-policy">Public chat · 2h history</div>
       <div class="chat-history">
         <div id="chat-empty" hidden>
           <pre aria-hidden="true">  __________
@@ -44,17 +45,17 @@ export function openChat() {
  | |______| |
  |      --- |
  |__________|</pre>
-          No messages yet. Say hi!
+
         </div>
         <div id="chat-log" role="log" aria-label="Chat messages" tabindex="0"></div>
         <button id="chat-latest" type="button" hidden>↓ latest</button>
       </div>
       <form autocomplete="off">
-        <label>/nick <input name="nick" aria-label="Nickname" autocomplete="off" placeholder="choose a nickname" maxlength="24" required autocapitalize="off" spellcheck="false"></label>
+        <label>/user <input name="nick" aria-label="Nickname" autocomplete="off" placeholder="your name" maxlength="${userLimit}" autocapitalize="off" spellcheck="false"></label>
         <div class="chat-prompt">
           <span aria-hidden="true">&gt;</span>
-          <input name="text" aria-label="Message" maxlength="280" placeholder="message #boots" required>
-          <button type="submit" disabled>send ↵</button>
+          <input name="text" aria-label="Message" maxlength="280" placeholder="message" required>
+          <button type="submit" aria-label="Send message" disabled>↵</button>
         </div>
         <div id="chat-alert" role="alert"></div>
       </form>
@@ -200,17 +201,29 @@ export function openChat() {
       }
     };
   }
+  const leave = roomExit(dialog);
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (!ready || pending || socket?.readyState !== WebSocket.OPEN) return;
-    const name = nick.value.trim(),
-      text = message.value.trim();
-    if (!/^[\p{L}\p{N} _.-]{1,24}$/u.test(name)) {
-      alert.textContent =
-        "Use letters, numbers, spaces, dots, _ or - in your nickname.";
+    const text = message.value.trim();
+    if (/^\/quit$/i.test(text)) {
+      message.value = "";
+      leave();
+      return;
+    }
+    const command = /^\/user(?:\s+(.*))?$/i.exec(text);
+    const name = command ? command[1]?.trim() || "" : nick.value.trim();
+    alert.textContent = userError(name);
+    if (alert.textContent) {
       nick.focus();
       return;
     }
+    if (command) {
+      nickname = nick.value = name;
+      message.value = "";
+      message.focus();
+      return;
+    }
+    if (!ready || pending || socket?.readyState !== WebSocket.OPEN) return;
     if (!text) {
       message.focus();
       return;
@@ -225,10 +238,7 @@ export function openChat() {
       JSON.stringify({ type: "message", name, text, nonce: pending }),
     );
   };
-  find("exit").onclick = () => dialog.close();
-  dialog.onclick = (e) => {
-    if (e.target === dialog) dialog.close();
-  };
+  find("exit").onclick = leave;
   function online() {
     if (!ready) connect();
   }

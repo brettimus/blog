@@ -12,14 +12,9 @@ html:has(#chess[open]) {overflow:hidden}
 .game {width:var(--size);isolation:isolate;}
 html:not([data-shelf="night"]) #chess {color:#30221a}
 html:not([data-shelf="night"]) #chess::backdrop {background:linear-gradient(125deg,#fff5e3ef,#ddc6a9ed 50%,#bca28be8)}
-html:not([data-shelf="night"]) #chess .game-live {color:#534538}
-html:not([data-shelf="night"]) #chess .online::before {background:#4f733d;box-shadow:none}
 .game-head,.game-foot {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .game-head {margin:0 10px 16px;text-align:right}
 .game-turn {font:500 clamp(19px,2.4vw,27px)/1.15 var(--type)}
-.game-live {font-size:10px;text-transform:uppercase;letter-spacing:.18em;margin-bottom:5px;color:#edcfad}
-.game-live::before {content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9b195;margin-right:8px;vertical-align:2px}
-.game-live.online::before {background:#b4d594;box-shadow:0 0 8px #c4ee9399}
 #chess .game-close {white-space:nowrap;min-width:52px;min-height:44px}
 .game-frame {
   position:relative;box-sizing:border-box;padding:4.7%;border-radius:1%;
@@ -65,10 +60,8 @@ html:not([data-shelf="night"]) #chess .online::before {background:#4f733d;box-sh
 #chess .game-flip {min-width:50px;min-height:44px}
 #chess .game-new {min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
 @media (prefers-reduced-motion:no-preference) {
-  #chess[open] .game {animation:chess-enter .28s ease-out}
   .game-grid .movable:hover svg {transform:translateY(-4%)}
 }
-@keyframes chess-enter {from{opacity:0;transform:scale(.94) translateY(3%)}}
 @media (max-height:520px) and (orientation:landscape) {
   #chess {--size:min(90dvh,100vw - 210px)}
   .game {display:grid;grid-template-columns:var(--size) 165px;gap:20px;width:auto}
@@ -78,3 +71,6 @@ html:not([data-shelf="night"]) #chess .online::before {background:#4f733d;box-sh
   .game-close {position:absolute;right:10px;top:10px}
 }
 #chess .game-close:focus-visible {outline:none;text-decoration:underline;text-underline-offset:.35em}
+#chess .game-info {font-size:11px;letter-spacing:.1em;min-height:44px}
+#game-help {position:relative}
+#game-rules {position:absolute;bottom:100%;left:0;width:max-content;max-width:60vw;background:var(--print);color:var(--ink);padding:8px 12px;border-radius:4px;box-shadow:0 2px 12px #0002}

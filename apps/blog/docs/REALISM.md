@@ -29,3 +29,7 @@ Use a fresh preview data directory if the local game is over. Check reconnects, 
 - Let the camera viewfinder reveal the next verified frame. Preload only that frame and preserve focus on return.
 - Give the plant a shared watering state with a daily limit. Test simultaneous visitors and provide a still pose for reduced motion.
 - Try a rain shadow on the wall at dusk. Stop drawing when hidden and compare idle GPU use before keeping it.
+
+## Mac ideas for later
+
+Keep the shared room for now. Consider a private contact form or an optional puzzle that reveals a way to contact Brett. Provide a direct accessible route. Decide how to handle spam and message retention before implementation.
