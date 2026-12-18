@@ -107,6 +107,17 @@ try {
       }),
     );
   assert.deepEqual(frames, [12, 12]);
+  // The head script must retire the loader even if shelf.js never runs.
+  await loading
+    .locator("#room .loading")
+    .waitFor({ state: "hidden", timeout: 6000 });
+  assert.equal(await loading.locator("#room.ready").count(), 0);
+  assert.match(
+    await loading
+      .locator("#room")
+      .evaluate((el) => getComputedStyle(el, "::before").backgroundImage),
+    /\/(still|night)\.jpg/,
+  );
   await loading.close();
   await visit("/");
   for (const id of ["writing", "projects", "intro"])

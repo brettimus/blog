@@ -15,28 +15,51 @@ import { lighting } from "./light";
 const el = (id: string) => document.getElementById(id)!;
 const room = el("room"),
   canvas = room.querySelector("canvas")!;
-const menu = explore();
-async function start() {
-  const context = canvas.getContext("webgl2", { antialias: true });
-  if (!context) {
-    delete document.documentElement.dataset.shelf;
-    return;
+const nextFrame = () => new Promise<number>(requestAnimationFrame);
+
+function preview() {
+  document.documentElement.dataset.shelfPreview = "";
+  room.classList.remove("ready");
+  el("clock").hidden = true;
+  el("hint").hidden = true;
+}
+
+function failed(error: unknown) {
+  preview();
+  console.error(error);
+}
+
+// The fence protects the reveal animation. It must never hold up a healthy
+// canvas indefinitely when a driver keeps reporting TIMEOUT_EXPIRED.
+async function waitForFrame(gl: WebGL2RenderingContext) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return;
+  try {
+    gl.flush();
+    const until = performance.now() + 1200;
+    while (performance.now() < until) {
+      const result = gl.clientWaitSync(fence, 0, 0);
+      if (result === gl.WAIT_FAILED) throw new Error("Shelf frame failed");
+      if (result !== gl.TIMEOUT_EXPIRED) return;
+      await nextFrame();
+    }
+  } finally {
+    gl.deleteSync(fence);
   }
-  // Paint the first pose before the synchronous scene and texture work.
-  await new Promise<void>((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-  );
-  const renderer = new T.WebGLRenderer({ canvas, context });
-  renderer.shadowMap.enabled = true;
-  // Only moving books or changing the light invalidates the depth map.
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.type = T.PCFShadowMap;
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(26, 1, 120, 600);
-  scene.background = new T.Color("#ead7b9");
-  const env = new T.PMREMGenerator(renderer);
-  scene.environment = env.fromScene(new RoomEnvironment()).texture;
-  env.dispose();
+}
+
+async function start() {
+  const menu = explore();
+  const context = canvas.getContext("webgl2", { antialias: true });
+  if (!context) return preview();
+  let generation = 0;
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    generation++;
+    preview();
+  });
+
+  // Request the whole shelf before building any GPU resources.
   const [{ scene: model }, art, photo, medium, wallAO, haas, contacts] =
     await Promise.all([
       new GLTFLoader().loadAsync("/shelf/pi.glb"),
@@ -51,7 +74,11 @@ async function start() {
         ),
       ),
     ]);
-  finishWood(model, contacts);
+  await nextFrame();
+  await finishWood(model, contacts);
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(26, 1, 120, 600);
+  scene.background = new T.Color("#ead7b9");
   scene.add(model);
   function place(group: T.Group, x: number, y: number, z: number) {
     group.position.set(x, y, z);
@@ -71,6 +98,7 @@ async function start() {
   row.scale.x = 0.8;
   const top = place(games(art), 0, 80, 18);
 
+  await nextFrame();
   medium.scale.setScalar(1.02);
   place(medium, 37.5, 40, 22).rotation.y = -0.21;
   place(pothos(), -41, 40, 25);
@@ -94,7 +122,7 @@ async function start() {
     if (o instanceof T.Mesh && !o.material.transparent)
       o.castShadow = o.receiveShadow = true;
   });
-  const illuminate = lighting(scene, wallAO);
+  const illuminate = await lighting(scene, wallAO);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const interactive = row.children
     .filter((o) => o.userData.postIndex !== undefined)
@@ -130,10 +158,8 @@ async function start() {
       }
     | undefined;
   const face = top.getObjectByName("chess-face")!;
-  menu.setBoard(() => {
-    active = undefined;
-    return boardView(renderer, scene, camera, face);
-  });
+  let renderer: T.WebGLRenderer;
+  let live = false;
   document.addEventListener("boots:exit", schedule);
   function travel(to: T.Vector3, dest: number, duration: number) {
     return new Promise<void>((resolve) => {
@@ -150,7 +176,8 @@ async function start() {
       schedule();
     });
   }
-  menu.setFocus((activity) => {
+  function focus(activity?: "chat") {
+    if (!live) return Promise.resolve();
     if (!activity) return travel(rest, 1, 440);
     active = undefined;
     const zoom = Math.min(
@@ -159,7 +186,7 @@ async function start() {
         (25 * Math.max(1, 1 / camera.aspect)),
     );
     return travel(new T.Vector3(-37, 94, 26), zoom, 440);
-  });
+  }
   let previous = 0;
   function draw(now: number) {
     const ease = reduced.matches
@@ -168,7 +195,7 @@ async function start() {
     previous = now;
     request = 0;
     // Keep the original frame behind the chess close-up.
-    if (room.hasAttribute("data-playing")) return;
+    if (live && room.hasAttribute("data-playing")) return;
     let moving = false;
     for (const { o, z } of interactive) {
       const dest = z + (active === o ? 6 : 0);
@@ -227,7 +254,7 @@ async function start() {
     if (moving) schedule();
   }
   function schedule() {
-    if (!request) request = requestAnimationFrame(draw);
+    if (live && !request) request = requestAnimationFrame(draw);
   }
 
   // Measure from the normal shelf view, even if the visitor rotates the
@@ -236,11 +263,14 @@ async function start() {
   overview.position.set(rest.x, rest.y + 1, 335);
   overview.lookAt(rest);
   overview.updateMatrixWorld();
+  let width = 0,
+    height = 0;
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-    renderer.setSize(w, h, false);
+    width = w;
+    height = h;
+    renderer.setDrawingBufferSize(w, h, Math.min(2, devicePixelRatio));
     camera.aspect = w / h;
     camera.fov =
       (2 * Math.atan(Math.max(80, 59 / camera.aspect) / 300) * 180) / Math.PI;
@@ -329,12 +359,9 @@ async function start() {
     override = !on;
     update();
   };
-  setInterval(() => {
-    if (!document.hidden) update();
-  }, 60000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) update();
-  });
+  function refreshClock() {
+    if (live && !document.hidden) update();
+  }
   // A single nearest-hit test prevents a camera or cartridge opening the
   // picture behind it. The three rolls get a small touch margin.
   const actions = new Map<T.Object3D, string>([
@@ -473,38 +500,91 @@ async function start() {
     else if (action) void menu.launch(action);
     else links[active.userData.postIndex].click();
   };
-  new ResizeObserver(resize).observe(canvas);
-  resize();
-  update();
-  // Wait for the GPU as well as the draw call. A slow first frame can
-  // otherwise consume the entire CSS transition before it reaches the screen.
-  await new Promise(requestAnimationFrame);
-  const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
-  if (fence) {
-    context.flush();
-    while (context.clientWaitSync(fence, 0, 0) === context.TIMEOUT_EXPIRED)
-      await new Promise(requestAnimationFrame);
-    context.deleteSync(fence);
-  }
-  // Finish the first brow wipe only. Slow loads already played it.
-  const brace = room.querySelector(".drawings")?.getAnimations()[0];
-  const duration = brace?.effect?.getComputedTiming().duration;
-  if (brace && typeof duration === "number" && !reduced.matches) {
-    const remaining = duration * 0.9 - Number(brace.currentTime);
-    if (remaining > 0)
-      await new Promise((resolve) => setTimeout(resolve, remaining));
-  }
-  requestAnimationFrame(() => {
-    room.classList.add("ready");
+  const observer = new ResizeObserver(() => {
+    if (
+      live &&
+      (canvas.clientWidth !== width || canvas.clientHeight !== height)
+    )
+      resize();
+  });
+  const reveal = async () => {
+    // Let Three rebuild its own GL state before creating new render targets.
+    const current = generation;
+    await nextFrame();
+    if (current !== generation || context.isContextLost()) return;
+    renderer ??= new T.WebGLRenderer({ canvas, context });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.type = T.PCFShadowMap;
+    const env = new T.PMREMGenerator(renderer);
+    const studio = new RoomEnvironment();
+    scene.environment = env.fromScene(studio).texture;
+    studio.dispose();
+    env.dispose();
+    await nextFrame();
+    if (current !== generation) return;
+    resize();
+    update();
+
+    // Compile all lit materials together. No resize or clock callback may
+    // enter renderer.render() before compilation has finished.
+    await renderer.compileAsync(scene, camera);
+    const now = await nextFrame();
+    if (current !== generation || context.isContextLost()) return;
+    // Keep this first draw inside the startup error handler.
+    draw(now);
+    await waitForFrame(context);
+
+    const brace = room.querySelector(".drawings")?.getAnimations()[0];
+    const duration = brace?.effect?.getComputedTiming().duration;
+    if (
+      brace &&
+      typeof duration === "number" &&
+      !reduced.matches &&
+      !document.documentElement.hasAttribute("data-shelf-preview")
+    ) {
+      const remaining = duration * 0.9 - Number(brace.currentTime);
+      if (remaining > 0)
+        await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+    await nextFrame();
+    if (current !== generation || context.isContextLost()) return;
+    menu.setBoard(() => {
+      active = undefined;
+      return boardView(renderer, scene, camera, face);
+    });
+    menu.setFocus(focus);
     menu.map.connect(
       (id) => markers[id].clone().project(overview),
       (zoom) => travel(rest, zoom, 180),
     );
     menu.map.layout(canvas.clientWidth, canvas.clientHeight);
+    observer.observe(canvas);
+    live = true;
+    room.classList.add("ready");
     el("clock").hidden = false;
+    if (approach) schedule(); // Explore can already be open on the preview.
+  };
+  canvas.addEventListener("webglcontextlost", () => {
+    live = false;
+    observer.disconnect();
+    cancelAnimationFrame(request);
+    request = 0;
+    approach?.done();
+    approach = undefined;
+    axis.copy(rest);
+    camera.zoom = visibleZoom = 1;
+    canvas.style.scale = "";
+    active = undefined;
+    expand(false);
+    menu.setBoard(undefined);
+    menu.map.disconnect();
   });
+  canvas.addEventListener("webglcontextrestored", () => {
+    void reveal().catch(failed);
+  });
+  document.addEventListener("visibilitychange", refreshClock);
+  setInterval(refreshClock, 60000);
+  await reveal();
 }
-start().catch((error) => {
-  delete document.documentElement.dataset.shelf;
-  console.error(error);
-});
+start().catch(failed);

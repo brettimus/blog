@@ -3,10 +3,11 @@ import * as T from "three";
 // Periodic, seeded noise keeps the grain fixed between visits. Both grid
 // dimensions must be powers of two so that the last cell wraps to the first.
 function field(cols: number, rows: number, seed: number) {
-  const values = Float32Array.from({ length: cols * rows }, () => {
+  const values = new Float32Array(cols * rows);
+  for (let i = 0; i < values.length; i++) {
     seed = (Math.imul(1664525, seed) + 1013904223) | 0;
-    return seed / 2147483648;
-  });
+    values[i] = seed / 2147483648;
+  }
   return (u: number, v: number) => {
     const x = u * cols,
       y = v * rows,
@@ -39,7 +40,20 @@ function tile(width: number, height: number) {
   return { map, data };
 }
 
-function mahogany() {
+// Let the browser paint the loader and handle input between batches. Check
+// time once per row so faster devices can finish in fewer frames.
+async function textureRows(height: number, paint: (y: number) => void) {
+  let deadline = performance.now() + 14;
+  for (let y = 0; y < height; y++) {
+    if (performance.now() >= deadline) {
+      await new Promise(requestAnimationFrame);
+      deadline = performance.now() + 14;
+    }
+    paint(y);
+  }
+}
+
+async function mahogany() {
   const width = 1024,
     height = 512;
   const color = tile(width, height),
@@ -51,14 +65,15 @@ function mahogany() {
   const fibre = field(32, 256, 94),
     pores = field(256, 512, 95),
     dust = field(1024, 512, 96);
-  for (let y = 0; y < height; y++) {
+  await textureRows(height, (y) => {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
       const u = x / width,
         v = y / height;
-      const t = v + 0.021 * curl(u, v) + 0.004 * drift(u, v);
+      const bend = curl(u, v);
+      const t = v + 0.021 * bend + 0.004 * drift(u, v);
       // Alternating ribbons in quarter-sawn mahogany follow the curl.
-      const figure = Math.sin(2 * Math.PI * (t * 13 + 0.38 * curl(u, v)));
+      const figure = Math.sin(2 * Math.PI * (t * 13 + 0.38 * bend));
       const bands = ribbon(u, t);
       const grain = fibre(u, t);
       const pits = Math.max(0, pores(u, t) - 0.42) * 1.8;
@@ -80,7 +95,7 @@ function mahogany() {
         91 - figure * 10 + bands * 12 + grain * 8 + pits * 49;
       finish.data[i + 3] = 255;
     }
-  }
+  });
   return new T.MeshStandardMaterial({
     map: color.map,
     bumpMap: finish.map,
@@ -89,8 +104,8 @@ function mahogany() {
   });
 }
 
-export function finishWood(model: T.Group, contacts: T.Texture[]) {
-  const varnish = mahogany();
+export async function finishWood(model: T.Group, contacts: T.Texture[]) {
+  const varnish = await mahogany();
   model.updateMatrixWorld(true);
   let index = 0;
   model.traverse((object) => {
@@ -137,13 +152,13 @@ export function finishWood(model: T.Group, contacts: T.Texture[]) {
   });
 }
 
-export function finishPlaster(material: T.MeshStandardMaterial) {
+export async function finishPlaster(material: T.MeshStandardMaterial) {
   const n = 512,
     surface = tile(n, n);
   const plaster = field(32, 32, 311),
     sand = field(256, 256, 312),
     grit = field(n, n, 313);
-  for (let y = 0; y < n; y++) {
+  await textureRows(n, (y) => {
     for (let x = 0; x < n; x++) {
       const u = x / n,
         v = y / n,
@@ -155,7 +170,7 @@ export function finishPlaster(material: T.MeshStandardMaterial) {
       surface.data[i + 1] = 231 + patch * 11 + grain * 9;
       surface.data[i + 3] = 255;
     }
-  }
+  });
   surface.map.repeat.set(10, 10);
   material.bumpMap = material.roughnessMap = surface.map;
   material.bumpScale = 0.046;

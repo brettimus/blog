@@ -22,6 +22,7 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
           />
           {path === "/" && (
             <>
+              <link rel="modulepreload" href="/shelf.js" />
               <link rel="stylesheet" href="/shelf/home.css" />
               <link rel="stylesheet" href="/shelf/projects.css" />
               <link rel="stylesheet" href="/shelf/loader.css" />
@@ -34,8 +35,10 @@ export function renderPage(path: string, posts: Post[], post?: Post): string {
                 const root = document.documentElement;
                 const hour = new Date().getHours();
                 root.dataset.shelf = hour < 6 || hour >= 18 ? "night" : "day";
-                // Keep the still available if the module never arrives.
-                setTimeout(() => { if (!document.querySelector("#room.ready")) delete root.dataset.shelf }, 15000);
+                // Independent of the module, the clock and the rendering loop.
+                setTimeout(() => {
+                  if (!document.querySelector("#room.ready")) root.dataset.shelfPreview = "";
+                }, 3000);
               })();
             `,
                 }}

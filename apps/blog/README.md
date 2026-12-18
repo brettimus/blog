@@ -61,9 +61,13 @@ The handheld shows a scene assembled from the blops village tiles, a pink charac
 
 Run `bun run dev` here. The homepage loads Three.js through a separate browser bundle. The clock follows the visitor’s local time with a fixed daily light cycle. Select the time to scrub through a day. Local time clears the lamp override. The wall shader uses a canvas texture to suggest diffused window light. The room has no geographic or seasonal model.
 
+The loader gives way to a day or night preview after three seconds if the first frame is still pending. Explore works as soon as the module starts. The 3D shelf fades in when it is ready. The preview also covers WebGL context loss. Keep `public/shelf/still.jpg` and `night.jpg` in the same 3:2 framing with the controls hidden.
+
+With the local preview running on port 8894, run `bun scripts/shelf-startup.ts 8894` for Chromium and `bun scripts/shelf-startup.ts 8894 webkit` for WebKit. These checks hold the shelf model and simulate a graphics driver that never signals completion. The regular smoke test also covers a missing shelf module.
+
 Explore projects nine labels onto the wall. The layout in `src/shelf/atlas.ts` uses the 3D positions in `src/shelf/main.ts`. Short screens and browsers without WebGL get a compact grid. To compare the other two designs, open [Explore alternatives](docs/Explore-Alternatives.html) locally. This offline preview uses still images. Its buttons preview the labels without opening chat, chess or the gallery.
 
-The model uses centimeters, Y up, Z toward the viewer. To rebuild the wood geometry, run `blender -b --factory-startup -P scripts/shelf.py` here. The checked-in GLB lets the site build without Blender. The props are in `src/shelf`. The framed print is a scan from Monachil. It opens the On film gallery. Only publish the selected, metadata-free web copies in public/film. The fallback still comes from a daytime render with navigation and controls hidden.
+The model uses centimeters, Y up, Z toward the viewer. To rebuild the wood geometry, run `blender -b --factory-startup -P scripts/shelf.py` here. The checked-in GLB lets the site build without Blender. The props are in `src/shelf`. The framed print is a scan from Monachil. It opens the On film gallery. Only publish the selected, metadata-free web copies in public/film.
 
 Use the same Blender command with `scripts/pentax.py` for the grip and focus sleeve. Blender Cycles generates separate occlusion maps for the wall and three shelf surfaces. With the local server running, run `bun scripts/export-shelf.ts /path/to/scene.glb` in apps/blog. Set PORT if the server uses a port other than 8007. Run `blender -b --factory-startup -P scripts/bake.py -- /path/to/scene.glb` with a Y-up shelf scene in centimeters, without the wall or lights. Add `reference` after the path for a studio render. Without a GLB, the bake script uses simpler shapes. The runtime generates wood and plaster textures from seeded noise.
 

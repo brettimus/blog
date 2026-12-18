@@ -11,7 +11,7 @@ const result = await Bun.build({
       setup(build) {
         build.onLoad({ filter: /shelf\/main\.ts$/ }, async ({ path }) => {
           const source = await Bun.file(path).text();
-          const insertion = "const illuminate = lighting(scene, wallAO);";
+          const insertion = "const illuminate = await lighting(scene, wallAO);";
           if (!source.includes(insertion))
             throw new Error("Missing shelf export point");
           return {

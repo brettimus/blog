@@ -61,7 +61,7 @@ function blinds() {
   return mask;
 }
 
-export function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
+export async function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
   const sun = new T.DirectionalLight(),
     sky = new T.HemisphereLight(0xfffaff, 0xe9c9b0),
     bulb = new T.PointLight(0xffa34a, 0, 85),
@@ -92,7 +92,7 @@ export function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
     new T.PlaneGeometry(600, 600),
     new T.MeshStandardMaterial({ map }),
   );
-  finishPlaster(wall.material);
+  await finishPlaster(wall.material);
   wall.position.y = 43;
   wall.receiveShadow = true;
   scene.add(wall, sun, sun.target, sky, bulb, fill);

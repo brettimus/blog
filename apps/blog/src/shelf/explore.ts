@@ -119,7 +119,7 @@ export function explore() {
     map,
     launch,
     warmChess,
-    setBoard(fn: () => BoardSource) {
+    setBoard(fn: (() => BoardSource) | undefined) {
       board = fn;
     },
     setFocus(fn: Focus) {

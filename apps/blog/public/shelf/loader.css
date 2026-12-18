@@ -9,7 +9,7 @@
   visibility:hidden;
   transition:opacity .16s ease-out, visibility 0s .16s;
 }
-[data-shelf] #room:not(.ready) .loading {
+[data-shelf]:not([data-shelf-preview]) #room:not(.ready) .loading {
   opacity:1;
   visibility:visible;
   transition:none;
@@ -36,7 +36,7 @@
 /* Each step advances the strip by one cell. step-end holds every pose. */
 @media(prefers-reduced-motion:no-preference){
   .loading .drawings{animation:book-brace 1.65s step-end infinite paused}
-  [data-shelf] #room:not(.ready) .drawings{will-change:transform;animation-play-state:running}
+  [data-shelf]:not([data-shelf-preview]) #room:not(.ready) .drawings{will-change:transform;animation-play-state:running}
 }
 @keyframes book-brace{
   0%,90%{transform:translateY(0)}

@@ -126,6 +126,12 @@ export function atlas(list: HTMLElement) {
       frame = resize;
       project = fn;
     },
+    disconnect() {
+      frame = undefined;
+      project = undefined;
+      zoom = 1;
+      list.dataset.layout = "index";
+    },
     layout,
     toggle(open: boolean) {
       list.inert = !open;

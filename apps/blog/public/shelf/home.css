@@ -54,7 +54,7 @@
 #room nav{max-width:none}
 #room{height:100svh;overflow:hidden;background:radial-gradient(ellipse at 34% 30%,#f6e1ca,#c89e84)}
 [data-shelf="night"] #room{background:radial-gradient(ellipse at 38% 66%,#856049,#453833);color:#fff7e8}
-#room canvas{opacity:0;pointer-events:none}
+#room canvas{position:relative;opacity:0;pointer-events:none}
 #room.ready canvas{opacity:1;pointer-events:auto;animation:focus-shelf 850ms ease-out both}
 @keyframes focus-shelf{
   from{opacity:0;filter:blur(10px)}
@@ -103,6 +103,7 @@
   --type: "Space Grotesk",sans-serif;
 }
 :root[data-shelf="night"] {
+  --daylight: 0;
   --plaster: color-mix(in srgb,#1c1e22,#384254 calc(var(--daylight,0)*100%));
   --ink: color-mix(in srgb,#f2ede4,#faf5ef calc(var(--daylight,0)*100%));
   --print: #2b3036;
@@ -400,8 +401,22 @@ html:has(#viewer[open]) {overflow:hidden}
   #shelf-links .bezel {fill:Canvas}
 }
 #room:has(#panel:not([hidden])) #explore,#room:has(#panel:not([hidden])) #hint {visibility:hidden}
-/* Always show the still if WebGL or the module is unavailable. */
-html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
+/* Keep the preview behind the canvas during a late fade-in. It has the
+   same 3:2 camera framing as the scene, with soft edges on tall phones. */
+html:not([data-shelf]) #room::before, [data-shelf-preview] #room::before {
+  content:"";
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:min(150svh,203.39vw);aspect-ratio:3/2;
+  background:center/cover url(/shelf/still.jpg);
+  mask-image:linear-gradient(transparent,#000 10% 90%,transparent),
+    linear-gradient(90deg,transparent,#000 16% 84%,transparent);
+  mask-composite:intersect;
+  pointer-events:none;
+}
+[data-shelf-preview] #room {background:linear-gradient(105deg,#ecd4bd,#ceb3a1)}
+[data-shelf-preview][data-shelf="night"] #room {background:linear-gradient(105deg,#505057,#685e61)}
+[data-shelf-preview][data-shelf="night"] #room::before {background-image:url(/shelf/night.jpg)}
+[data-shelf-preview] #room.ready canvas {animation-name:reveal-control}
 @keyframes reveal-control {from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
   #room.ready #clock{animation:reveal-control .4s .45s backwards}
