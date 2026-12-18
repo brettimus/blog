@@ -1,3 +1,4 @@
+import { rolleicord } from "./rolleicord";
 import { boardView } from "./board-view";
 import { explore } from "./explore";
 import { film } from "./film";
@@ -61,18 +62,20 @@ async function start() {
   );
   const row = place(
     books(links.map((a) => a.querySelector(".post-title")!.textContent!)),
-    -3.6,
+    -8,
     40,
     17,
   );
 
-  row.scale.x = 0.89;
+  row.scale.x = 0.8;
   const top = place(games(art), 0, 80, 18);
 
-  medium.scale.setScalar(1.11);
-  place(medium, 35.6, 40, 22).rotation.y = -0.21;
-  place(pothos(), -38, 40, 25);
+  medium.scale.setScalar(1.02);
+  place(medium, 37.5, 40, 22).rotation.y = -0.21;
+  place(pothos(), -41, 40, 25);
   place(plant(), -19, 0, 14);
+  const rollei = place(rolleicord(), 20.25, 40, 22);
+  rollei.rotation.y = 0.08;
   const mushroom = place(lamp(), -39, 0, 18);
   place(haasBook(haas), -6, 0, 6).rotation.y = 0.08;
   const m6 = leica();
@@ -323,6 +326,7 @@ async function start() {
   const actions = new Map<T.Object3D, string>([
     [medium, "pentax"],
     [m6, "leica"],
+    [rollei, "rollei"],
     [printFrame, "bridge"],
     [mushroom, "lamp"],
     [portra, "portra"],
@@ -337,6 +341,7 @@ async function start() {
     chess: "Play chess",
     pentax: "Pentax 67",
     leica: "Leica M6",
+    rollei: "Rolleicord III",
     portra: "Portra 800",
     gold: "Kodak Gold",
     cinestill: "CineStill 800T",

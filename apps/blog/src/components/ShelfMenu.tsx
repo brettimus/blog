@@ -2,6 +2,7 @@ const items = [
   ["chat", "Mac", "Open chat"],
   ["chess", "Chess", "Play together"],
   ["pentax", "Pentax 67", "Photos"],
+  ["rollei", "Rolleicord III", "Photos"],
   ["leica", "Leica M6", "Photos"],
   ["portra", "Portra 800", "Film"],
   ["gold", "Kodak Gold", "Film"],

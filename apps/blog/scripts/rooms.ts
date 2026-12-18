@@ -182,7 +182,14 @@ try {
     "Shelf moved during dissolve",
   );
   assert.equal(result.returned, "none");
-  for (const id of ["leica", "pentax", "portra", "cinestill", "gold"]) {
+  for (const id of [
+    "leica",
+    "pentax",
+    "rollei",
+    "portra",
+    "cinestill",
+    "gold",
+  ]) {
     await explore(b, id);
     await b.waitForSelector("#filter-" + id + " a");
   }
