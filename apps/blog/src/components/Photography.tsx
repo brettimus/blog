@@ -589,11 +589,7 @@ const albums: Album[] = [
   {
     id: "after-dark",
     title: "After dark",
-    rows: [
-      ["skater"],
-      ["neon", "kiosk"],
-      ["canal"],
-    ],
+    rows: [["skater"], ["neon", "kiosk"], ["canal"]],
   },
 ];
 
