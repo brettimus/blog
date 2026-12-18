@@ -70,7 +70,7 @@ const photos = {
     height: 767,
   },
   "green-dots": {
-    title: "Ella in green",
+    title: "Ella blops",
     stock: "Aria · 2024",
     alt: "Ella holds a twig in her mouth amid glowing green dots.",
     width: 1000,
@@ -525,7 +525,7 @@ const photos = {
     height: 751,
   },
   lights: {
-    title: "String lights",
+    title: "Light festival",
     stock: "M6 · CineStill 800T · 2022",
     alt: "Strings of red lights hang between trees above a lawn at night.",
     width: 940,
@@ -914,12 +914,12 @@ const albums: Album[] = [
     id: "amsterdam",
     title: "Amsterdam",
     rows: [
-      ["golden"],
+      ["lamp"],
       ["underway", "parked", "path"],
       ["bicycles", "liftoff"],
       ["shelves", "coffee"],
       ["shafts", "rijks"],
-      ["lamp"],
+      ["golden"],
     ],
   },
   {

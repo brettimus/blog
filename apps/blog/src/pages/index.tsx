@@ -10,7 +10,7 @@ const projects: {
   url: string;
   image: string;
   description: string;
-  kind: "film" | "band";
+  kind: "film" | "band" | "game";
   writeupId?: string;
 }[] = [
   {
@@ -27,6 +27,14 @@ const projects: {
     image: "vista.jpg",
     kind: "band",
     description: "a real website for a fictional band.",
+  },
+  {
+    title: "Blops",
+    url: "https://blops.boots.lol/",
+    image: "blops.svg",
+    kind: "game",
+    description:
+      "a little game about what you say to the neighbours in a mossy village.",
   },
 ];
 
