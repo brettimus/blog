@@ -7,7 +7,7 @@ const photos = {
     height: 540,
   },
   umbrellas: {
-    title: "Greece",
+    title: "Little Kook",
     stock: "S2 · 2023",
     alt: "Red umbrellas hang above a narrow street busy with shoppers.",
     width: 358,
@@ -875,9 +875,9 @@ const albums: Album[] = [
     id: "selected",
     title: "Selected",
     rows: [
-      ["monachil", "umbrellas", "payphones"],
+      ["monachil", "willows", "payphones"],
       ["shutters", "steps"],
-      ["repair", "willows"],
+      ["repair"],
       ["velvia", "flare"],
       ["fallow"],
       ["giant", "lighthouse"],
