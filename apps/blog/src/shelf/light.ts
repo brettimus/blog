@@ -1,5 +1,66 @@
 import { finishPlaster } from "./materials";
 import * as T from "three";
+
+// Feather the openings between the slats. Prepare the light once in wall
+// texture pixels so the clock can move it without running a blur on each tick.
+function blinds() {
+  const mask = document.createElement("canvas");
+  mask.width = mask.height = 384;
+  const ctx = mask.getContext("2d")!;
+  // Stretch two profiles along the slats. Bilinear interpolation gradually
+  // softens the edges as the light travels away from the window.
+  const profile = document.createElement("canvas");
+  profile.width = 2;
+  profile.height = mask.height;
+  const strip = profile.getContext("2d")!;
+  const pitch = 21;
+  for (const column of [0, 1]) {
+    const blur = 2 + column;
+    const bands = strip.createLinearGradient(0, 0, 0, profile.height);
+    for (let y = pitch / 2; y + 10 < profile.height; y += pitch) {
+      bands.addColorStop((y - 5 - blur) / profile.height, "#71576533");
+      bands.addColorStop((y - 5 + blur) / profile.height, "#fff3c880");
+      bands.addColorStop(y / profile.height, "#fff5d5c4");
+      bands.addColorStop((y + 5 - blur) / profile.height, "#fff3c880");
+      bands.addColorStop((y + 5 + blur) / profile.height, "#71576533");
+    }
+    strip.fillStyle = bands;
+    strip.fillRect(column, 0, 1, profile.height);
+  }
+  ctx.drawImage(profile, -mask.width / 2, 0, mask.width * 2, mask.height);
+  ctx.globalCompositeOperation = "destination-in";
+  const fade = ctx.createRadialGradient(170, 192, 12, 192, 192, 191);
+  fade.addColorStop(0, "#000");
+  fade.addColorStop(0.5, "#000b");
+  fade.addColorStop(1, "#0000");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, mask.width, mask.height);
+
+  // The cord and a few soft interruptions in the light break the repetition.
+  ctx.globalCompositeOperation = "destination-out";
+  const cord = ctx.createLinearGradient(159, 192, 170, 188);
+  cord.addColorStop(0, "#0000");
+  cord.addColorStop(0.5, "#0009");
+  cord.addColorStop(1, "#0000");
+  ctx.fillStyle = cord;
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  for (const [x, y, radius] of [
+    [98, 116, 72],
+    [152, 144, 48],
+    [95, 188, 52],
+    [254, 228, 70],
+    [238, 302, 65],
+    [184, 267, 41],
+  ]) {
+    const shade = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    shade.addColorStop(0, "#000d");
+    shade.addColorStop(1, "#0000");
+    ctx.fillStyle = shade;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  return mask;
+}
+
 export function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
   const sun = new T.DirectionalLight(),
     sky = new T.HemisphereLight(0xfffaff, 0xe9c9b0),
@@ -24,6 +85,7 @@ export function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
   const surface = document.createElement("canvas");
   surface.width = surface.height = 1024;
   const ctx = surface.getContext("2d")!;
+  const slats = blinds();
   const map = new T.CanvasTexture(surface);
   map.colorSpace = T.SRGBColorSpace;
   const wall = new T.Mesh(
@@ -145,6 +207,19 @@ export function lighting(scene: T.Scene, wallAO: HTMLImageElement) {
     falloff.addColorStop(1, "#33263852");
     ctx.fillStyle = falloff;
     ctx.fillRect(0, 0, 1024, 1024);
+    // The left window faces east. Paint sunlight on the plaster
+    // before contact shadows, so the shelves and objects occlude it.
+    const east =
+      T.MathUtils.smoothstep(hour, 5.75, 8.5) *
+      (1 - T.MathUtils.smoothstep(hour, 10.25, 16));
+    if (east > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.36 * east;
+      ctx.translate(355 + 48 * Math.sin(phase), 410 + 64 * high);
+      ctx.rotate(0.19 + 0.17 * high);
+      ctx.drawImage(slats, -slats.width / 2, -slats.height / 2);
+      ctx.restore();
+    }
     // The Blender bake spans the central 200 cm of this 600 cm wall.
     ctx.save();
     ctx.globalCompositeOperation = "multiply";

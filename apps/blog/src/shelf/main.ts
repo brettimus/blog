@@ -354,7 +354,7 @@ async function start() {
     chat: "Open chat",
     chess: "Play chess",
     pentax: "Pentax 67",
-    leica: "Leica M6",
+    leica: "M6",
     rollei: "Rolleicord",
     portra: "Portra 800",
     gold: "Kodak Gold",
