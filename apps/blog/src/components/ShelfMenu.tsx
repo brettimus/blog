@@ -1,11 +1,11 @@
 const items = [
   ["chat", "Mac", "Open chat"],
-  ["chess", "Chess", "Play together"],
+  ["chess", "Chess", "Play chess"],
+  ["rollei", "Rolleicord", "Photos"],
   ["pentax", "Pentax 67", "Photos"],
-  ["rollei", "Rolleicord III", "Photos"],
-  ["leica", "Leica M6", "Photos"],
-  ["portra", "Portra 800", "Film"],
   ["gold", "Kodak Gold", "Film"],
+  ["portra", "Portra 800", "Film"],
+  ["leica", "Leica M6", "Photos"],
   ["cinestill", "CineStill 800T", "Film"],
   ["bridge", "Monachil", "Framed print"],
 ];
@@ -14,25 +14,34 @@ export default function ShelfMenu() {
   return (
     <div id="explore" hidden>
       <button id="discover" aria-expanded="false" aria-controls="shelf-links">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <circle cx="10" cy="10" r="8" />
-          <path d="M6 14l2-6 6-2-2 6z" />
+        <svg width="32" height="32" viewBox="-16 -16 32 32" aria-hidden="true">
+          <circle r="13" fill="none" stroke="currentColor" opacity=".55" />
+          <path d="M0-15v5 M15 0h-5 M0 15v-5 M-15 0h5" stroke="currentColor" />
+          <path
+            className="needle"
+            d="M0-10 2.4-2.4 9 0 2.4 2.4 0 10 -2.4 2.4 -9 0 -2.4-2.4Z"
+            fill="currentColor"
+          />
+          <circle r="1.9" fill="#ffefbd" />
         </svg>
-        explore
+        <span>explore</span>
       </button>
-      <div id="shelf-links" hidden>
+      <div id="shelf-links" role="group" aria-label="Shelf objects" inert>
         {items.map(([id, item, label]) => (
           <button key={id} data-action={id}>
-            {item}
+            <strong>{item}</strong>
             <span>{label}</span>
+            <svg width="1" height="1" aria-hidden="true">
+              <path className="trace" pathLength="1" fill="none" />
+              <g>
+                <circle className="bezel" r="6.5" />
+                <path
+                  className="spark"
+                  d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"
+                />
+                <circle className="target" r="17" />
+              </g>
+            </svg>
           </button>
         ))}
       </div>

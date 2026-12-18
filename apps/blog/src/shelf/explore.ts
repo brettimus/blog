@@ -1,9 +1,11 @@
 import type { BoardSource } from "../chess/transition";
+import { atlas } from "./atlas";
 type Focus = (activity?: "chat") => Promise<void>;
 export function explore() {
   const menu = document.getElementById("explore")!;
   const trigger = document.getElementById("discover")!;
   const list = document.getElementById("shelf-links")!;
+  const map = atlas(list);
   const hint = document.getElementById("hint")!;
   let focus: Focus = async () => {};
   let board: (() => BoardSource) | undefined;
@@ -20,11 +22,22 @@ export function explore() {
   let mac = false;
   let token = 0;
   function expand(open: boolean) {
+    if (open === !list.inert) return;
     trigger.setAttribute("aria-expanded", String(open));
-    list.hidden = !open;
+    trigger.querySelector("span")!.textContent = open ? "close" : "explore";
+    if (open) hint.hidden = true;
+    map.toggle(open);
   }
   menu.hidden = false;
-  trigger.onclick = () => expand(!!list.hidden);
+  trigger.onclick = () => {
+    if (!busy) expand(list.inert);
+  };
+  list.onclick = (event) => {
+    if (event.target === list) {
+      expand(false);
+      trigger.focus({ preventScroll: true });
+    }
+  };
   menu.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !menu.contains(event.relatedTarget as Node))
       expand(false);
@@ -48,7 +61,7 @@ export function explore() {
   document.addEventListener("boots:exit", exit);
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (!list.hidden) {
+    if (!list.inert) {
       expand(false);
       trigger.focus({ preventScroll: true });
     }
@@ -58,7 +71,7 @@ export function explore() {
     if (busy) return;
     hint.hidden = true;
     hint.removeAttribute("style");
-    if (!list.hidden) {
+    if (!list.inert) {
       expand(false);
       trigger.focus({ preventScroll: true });
     }
@@ -75,7 +88,7 @@ export function explore() {
       mac = action === "chat";
       if (action === "chess") {
         warmChess();
-        const client = await import(chessModule);
+        const [client] = await Promise.all([import(chessModule), map.settle()]);
         if (current !== token) return;
         menu.removeAttribute("aria-busy");
         client.openChess(board);
@@ -103,6 +116,7 @@ export function explore() {
     button.onclick = () => void launch(button.dataset.action!);
   }
   return {
+    map,
     launch,
     warmChess,
     setBoard(fn: () => BoardSource) {

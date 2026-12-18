@@ -45,7 +45,7 @@ export default function Home({ posts }: { posts: Post[] }) {
         <BookendLoader />
         <canvas aria-hidden="true" />
         <nav>
-          <NeonLink href="/" label="boots.lol" />
+          <NeonLink href="#room" label="boots.lol" />
           <NeonLink href="#writing" label="writing" />
           <NeonLink href="#projects" label="projects" />
         </nav>

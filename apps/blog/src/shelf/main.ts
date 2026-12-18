@@ -1,6 +1,7 @@
 import { rolleicord } from "./rolleicord";
 import { boardView } from "./board-view";
 import { explore } from "./explore";
+import type { Marker } from "./atlas";
 import { film } from "./film";
 import { finishWood } from "./materials";
 import * as T from "three";
@@ -109,6 +110,7 @@ async function start() {
   });
   const pointer = new T.Vector2(),
     ray = new T.Raycaster();
+  let resized = false;
   let active: T.Object3D | undefined,
     request = 0;
   // The Mac uses the perspective camera. Chess uses a fixed projection.
@@ -118,6 +120,7 @@ async function start() {
   let approach:
     | {
         start: number;
+        duration: number;
         from: T.Vector3;
         to: T.Vector3;
         zoom: number;
@@ -131,33 +134,32 @@ async function start() {
     return boardView(renderer, scene, camera, face);
   });
   document.addEventListener("boots:exit", schedule);
-  menu.setFocus(
-    (activity) =>
-      new Promise<void>((resolve) => {
-        approach?.done();
-        const to = activity ? new T.Vector3(-37, 94, 26) : rest;
-        const dest = activity
-          ? Math.min(
-              5.2,
-              (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
-                (25 * Math.max(1, 1 / camera.aspect)),
-            )
-          : 1;
-        if (activity) {
-          active = undefined;
-          pointer.set(0, 0);
-        }
-        approach = {
-          start: performance.now(),
-          from: axis.clone(),
-          to,
-          zoom: camera.zoom,
-          dest,
-          done: resolve,
-        };
-        schedule();
-      }),
-  );
+  function travel(to: T.Vector3, dest: number, duration: number) {
+    return new Promise<void>((resolve) => {
+      approach?.done();
+      approach = {
+        start: performance.now(),
+        duration,
+        from: axis.clone(),
+        to,
+        zoom: camera.zoom,
+        dest,
+        done: resolve,
+      };
+      schedule();
+    });
+  }
+  menu.setFocus((activity) => {
+    if (!activity) return travel(rest, 1, 440);
+    active = undefined;
+    pointer.set(0, 0);
+    const zoom = Math.min(
+      5.2,
+      (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
+        (25 * Math.max(1, 1 / camera.aspect)),
+    );
+    return travel(new T.Vector3(-37, 94, 26), zoom, 440);
+  });
   let previous = 0;
   function draw(now: number) {
     const ease = reduced.matches
@@ -180,7 +182,7 @@ async function start() {
     if (approach) {
       const t = reduced.matches
         ? 1
-        : T.MathUtils.clamp((now - approach.start) / 440, 0, 1);
+        : T.MathUtils.clamp((now - approach.start) / approach.duration, 0, 1);
       const mix = t * t * (3 - 2 * t);
       // Interpolate inverse magnification so the point of interest travels
       // directly to the centre without first swinging towards the edge.
@@ -216,6 +218,10 @@ async function start() {
     }
     camera.lookAt(axis);
     renderer.render(scene, camera);
+    if (resized) {
+      resized = false;
+      menu.map.layout();
+    }
     if (active && !hint.hidden) {
       anchor.clone().project(camera).toArray(coords);
       hint.style.left = (coords[0] + 1) * 50 + "%";
@@ -236,6 +242,7 @@ async function start() {
     camera.fov =
       (2 * Math.atan(Math.max(80, 59 / camera.aspect) / 300) * 180) / Math.PI;
     camera.updateProjectionMatrix();
+    resized = true;
     schedule();
   }
   const slider = room.querySelector("input")!,
@@ -341,7 +348,7 @@ async function start() {
     chess: "Play chess",
     pentax: "Pentax 67",
     leica: "Leica M6",
-    rollei: "Rolleicord III",
+    rollei: "Rolleicord",
     portra: "Portra 800",
     gold: "Kodak Gold",
     cinestill: "CineStill 800T",
@@ -355,6 +362,18 @@ async function start() {
     return { box, object, action };
   });
   const point = new T.Vector3();
+  // Use lens and screen centres rather than the centre of each prop's box.
+  const markers: Record<Marker, T.Vector3> = {
+    chat: top.getObjectByName("chat")!.localToWorld(new T.Vector3(0, 14, 8.5)),
+    chess: face.getWorldPosition(new T.Vector3()),
+    rollei: rollei.localToWorld(new T.Vector3(0, 9.52, 5)),
+    pentax: medium.localToWorld(new T.Vector3(-1.58, 4.7, 8.87)),
+    leica: m6.localToWorld(new T.Vector3(-0.36, 3.35, 1.95)),
+    portra: portra.localToWorld(new T.Vector3(0, 2.1, 1.2)),
+    gold: gold.localToWorld(new T.Vector3(-1.27, 0, 1.2)),
+    cinestill: cinestill.localToWorld(new T.Vector3(0, 2.1, 1.2)),
+    bridge: new T.Box3().setFromObject(printFrame).getCenter(new T.Vector3()),
+  };
   const hint = el("hint"),
     anchor = new T.Vector3(),
     coords: number[] = [];
@@ -405,10 +424,18 @@ async function start() {
       hint.getAnimations().forEach((a) => a.cancel());
       hint.animate(
         [
-          { opacity: 0, translate: "0 5px", scale: ".95" },
-          { opacity: 1, translate: "0 0", scale: "1" },
+          { opacity: 0, transform: "translate(-50%, -84%) scale(.78)" },
+          {
+            opacity: 1,
+            transform: "translate(-50%, calc(-100% - 11px)) scale(1.09)",
+            offset: 0.57,
+          },
+          {
+            opacity: 1,
+            transform: "translate(-50%, calc(-100% - 8px)) scale(1)",
+          },
         ],
-        { duration: 160, easing: "ease-out" },
+        { duration: 215, easing: "ease-out" },
       );
     }
     schedule();
@@ -452,6 +479,11 @@ async function start() {
   }
   requestAnimationFrame(() => {
     room.classList.add("ready");
+    menu.map.connect(
+      // For a resize or interrupted transition, measure at the resting zoom.
+      (id) => markers[id].clone().project(camera).divideScalar(camera.zoom),
+      (zoom) => travel(rest, zoom, 230),
+    );
     el("clock").hidden = false;
   });
 }

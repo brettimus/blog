@@ -5,6 +5,10 @@
 #room nav{position:absolute;inset:0 0 auto}
 #room nav a{color:inherit;text-decoration:none}
 #room nav .neon:first-child{margin-right:auto;font:600 clamp(24px,2.4vw,38px)/1 var(--type);letter-spacing:-.055em;text-transform:none}
+@media (prefers-reduced-motion:no-preference) {
+  #room nav .neon:first-child {transition:scale .28s cubic-bezier(.15,1.8,.4,1)}
+  #room nav .neon:first-child:active {scale:.955;transition-duration:.09s}
+}
 #room nav a:hover{text-decoration:underline}
 #clock,#hint{position:absolute;bottom:3%;right:3%;text-align:right}
 #room button,#room input{cursor:pointer;accent-color:#903a20}
@@ -221,16 +225,169 @@ html:has(#viewer[open]) {overflow:hidden}
   background:linear-gradient(transparent, color-mix(in srgb,var(--plaster) 12%,transparent) 25%,var(--plaster) 99%);
 }
 
-#explore {position:absolute;bottom:3%;left:3%;z-index:2;color:var(--ink);font:500 14px var(--type)}
-#explore button {background:none;border:0;color:inherit;min-height:44px;font:inherit;display:flex;align-items:center;gap:8px;cursor:pointer}
-#explore button:focus-visible {outline:2px solid currentColor;outline-offset:1px}
-#discover {opacity:.78;padding:0 6px}
-#discover:hover,#discover[aria-expanded=true] {opacity:1}
+/* Explore. A compass on the wall opens a key to the actual shelf. */
+#explore {
+  --type-ink: #321f16;
+  --glow: #ff922b;
+  --trace: #52311d;
+  --shine: #fff7da;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--type-ink);
+  z-index: 2;
+  font: 500 14px/1 var(--type);
+}
+[data-shelf="night"] #explore {
+  --type-ink: #fff4e1;
+  --trace: #ffd298;
+}
+#room nav, #room #clock {z-index:3}
+#room nav {pointer-events:none}
+#room nav a {pointer-events:auto}
+#explore button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  min-width: 46px;
+  touch-action: manipulation;
+  text-shadow: 0 1px 1px #fffa;
+}
+[data-shelf="night"] #explore button {
+  text-shadow: 0 1px 3px #24140d, 0 0 10px #ffac4f45;
+}
+#explore button:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
+#discover {
+  position: absolute;
+  bottom: 3%;
+  left: 3%;
+  z-index: 1;
+  pointer-events: auto;
+  padding-inline: 5px;
+}
+#discover svg {filter: drop-shadow(0 1px 1px #fff9)}
+[data-shelf="night"] #discover svg,
+#discover:is(:hover,:focus-visible,[aria-expanded=true]) svg {
+  color: var(--shine);
+  filter: drop-shadow(0 0 2px #c46b1b) drop-shadow(0 0 6px var(--glow));
+}
+#discover[aria-expanded=true] .needle {transform: rotate(45deg) scale(1.13)}
+#discover[aria-expanded=true] circle:first-child {stroke-dasharray: 16 4.42}
 #explore[aria-busy] #discover {cursor:wait}
-#shelf-links {position:absolute;bottom:100%;width:min(252px,88vw);padding:8px;background:var(--print);box-shadow:0 8px 30px #12111733,0 1px 3px #1112;border-radius:8px;max-height:calc(88svh - 64px);overflow:auto}
-#shelf-links button {justify-content:space-between;padding:0 12px;width:100%;border-radius:4px}
-#shelf-links button:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
-#shelf-links span {font-size:12px;opacity:.78}
+#shelf-links {position:absolute;inset:0;pointer-events:auto}
+#shelf-links[inert] {visibility:hidden;opacity:0;pointer-events:none}
+#shelf-links button {
+  position:absolute;
+  flex-direction:column;
+  width:max-content;
+  gap:5px;
+  padding:0 12px;
+}
+#shelf-links strong {font:550 clamp(16px,1.42vw,24px)/1 var(--type);letter-spacing:-.04em}
+#shelf-links span {
+  font:600 clamp(11px,.87vw,13px)/1 var(--type);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+#shelf-links [data-edge=left] {translate:-100% -50%;align-items:flex-end}
+#shelf-links [data-edge=right] {translate:0 -50%;align-items:flex-start}
+#shelf-links :is([data-edge=top],[data-edge=bottom]) {translate:-50% -50%;padding:0 3px}
+#shelf-links[data-layout=portrait] strong {font-size:clamp(13px,3.8vw,18px)}
+#shelf-links[data-layout=portrait] span {font-size:clamp(10px,2.85vw,12px);letter-spacing:.07em}
+#shelf-links svg {position:absolute;top:50%;left:0;overflow:visible;pointer-events:none}
+#shelf-links [data-edge=left] svg {left:100%}
+#shelf-links :is([data-edge=top],[data-edge=bottom]) svg {left:50%}
+#shelf-links .trace {
+  stroke:var(--trace);
+  stroke-width:1;
+  stroke-dasharray:1;
+  opacity:.75;
+  filter:drop-shadow(0 1px 1px #fff9);
+}
+[data-shelf=night] #shelf-links .trace {filter:drop-shadow(0 0 4px var(--glow))}
+#shelf-links .bezel {fill:#602e0ecc;stroke:#512b13;stroke-width:1}
+#shelf-links :is([data-action=gold],[data-action=portra],[data-action=cinestill]) :is(.bezel,.spark) {scale:.68}
+#shelf-links[data-layout=portrait] :is([data-action=gold],[data-action=portra],[data-action=cinestill]) :is(.bezel,.spark) {scale:.55}
+#shelf-links .spark {
+  fill:var(--shine);
+  filter:drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 7px var(--glow));
+}
+#shelf-links .target {
+  pointer-events:all;
+  fill:transparent;
+  stroke:var(--shine);
+  stroke-opacity:0;
+}
+#shelf-links[inert] .target {pointer-events:none}
+#shelf-links button:is(:hover,:focus-visible,:active) .spark {transform:rotate(90deg) scale(1.55)}
+#shelf-links button:is(:hover,:focus-visible,:active) .target {stroke-opacity:1;fill:#ffd57614;filter:drop-shadow(0 0 7px var(--glow))}
+#shelf-links button:is(:hover,:focus-visible,:active) .trace {
+  opacity:1;
+  stroke-width:1.6;
+  stroke:var(--shine);
+  filter:drop-shadow(0 0 3px #e58012);
+}
+#shelf-links button:is(:hover,:focus-visible,:active) strong {
+  text-shadow:0 0 7px #ffb155;
+  transform:scale(1.065);
+}
+/* A short landscape window or the WebGL fallback has no room for callouts. */
+#shelf-links[data-layout=index] {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  align-content:center;
+  align-content:safe center;
+  padding:76px 3% 60px;
+  background:radial-gradient(ellipse,#191318fa,#2b2223e0);
+  overflow:auto;
+  color:#fff1cd;
+}
+#shelf-links[data-layout=index] button {
+  position:static;
+  translate:none;
+  align-items:center;
+  text-align:center;
+  min-height:clamp(47px,18svh,94px);
+  width:100%;
+  padding:0;
+  text-shadow:0 1px #171311;
+}
+#shelf-links[data-layout=index] strong {font-size:clamp(12px,3vw,18px)}
+#shelf-links[data-layout=index] span {font-size:10px;letter-spacing:.05em}
+#shelf-links[data-layout=index] svg {display:none}
+#room:has(#shelf-links[data-layout=index]:not([inert])) :is(#discover,#time,nav .neon) {color:#fff7de;text-shadow:0 1px 1px #140b00}
+@media (prefers-reduced-motion:no-preference) {
+  #discover svg, #discover .needle {transition:transform 420ms cubic-bezier(.25,1.6,.4,1),filter .24s,color .24s}
+  #discover:hover:not([aria-expanded=true]) .needle {transform:rotate(-22deg)}
+  #discover:active svg {transform:scale(.88)}
+  #shelf-links .spark,#shelf-links .target {transition:transform .28s cubic-bezier(.2,1.5,.4,1),stroke-opacity .22s}
+  /* Delay the entrance only. Closing mid-draw fades from the current state. */
+  #shelf-links .trace {transition:stroke .18s,filter .18s,stroke-width .18s,stroke-dashoffset .41s ease-out var(--delay)}
+  #shelf-links g {transition:opacity .2s ease-out var(--delay)}
+  #shelf-links :is(strong,span) {
+    --start:calc(var(--delay) + 150ms);
+    transition:transform .28s cubic-bezier(.2,1.5,.4,1),opacity .27s ease-out var(--start),translate .27s ease-out var(--start);
+  }
+  #shelf-links span {--start:calc(var(--delay) + 195ms)}
+  #shelf-links[inert] {transition:opacity .15s,visibility 0s .15s}
+  #shelf-links[inert] .trace {stroke-dashoffset:1;transition:stroke-dashoffset .15s ease-in}
+  #shelf-links[inert] :is(g,strong,span) {opacity:0;transition:opacity .15s,translate .15s}
+  #shelf-links[inert] :is(strong,span) {translate:0 5px}
+  #shelf-links:not([inert]) g {animation:warm-light 290ms ease-out var(--delay)}
+  @keyframes warm-light {65%{filter:brightness(1.7)}}
+}
+@media (forced-colors:active) {
+  #shelf-links .trace {stroke:CanvasText}
+  #shelf-links .spark {fill:CanvasText}
+  #shelf-links .bezel {fill:Canvas}
+}
 #room:has(#panel:not([hidden])) #explore,#room:has(#panel:not([hidden])) #hint {visibility:hidden}
 /* Always show the still if WebGL or the module is unavailable. */
 html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
@@ -242,12 +399,11 @@ html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto
   #room.ready canvas{animation:none}
 }
 #room #hint {
-  pointer-events:none;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,calc(-100% - 13px));
+  pointer-events:none;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,calc(-100% - 8px));transform-origin:50% 100%;
   width:max-content;max-width:min(36vw,230px);text-align:center;text-wrap:balance;
   font:600 13px/1.2 var(--type);letter-spacing:.025em;color:#29221b;
   text-shadow:0 0 3px #fff7eb,0 0 8px #fff7eb,0 0 14px #fff7eb;
 }
-#hint::after {content:"";position:absolute;left:50%;top:calc(100% + 3px);width:1px;height:8px;background:currentColor;opacity:.7}
 html[data-shelf=night] #room #hint {color:#fff7e8;text-shadow:0 0 2px #ffae55,0 0 7px #ffad58,0 0 16px #ff954b}
 @media (prefers-reduced-motion:no-preference) {
   #boots-chat[open],#boots-chat[open]::backdrop {animation:room-dissolve 280ms ease-out both}

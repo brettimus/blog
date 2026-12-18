@@ -50,7 +50,7 @@ try {
     assert((await page.goto(path))?.ok(), path);
     await page.locator("main").waitFor();
     for (const target of [
-      "/",
+      path === "/" ? "#room" : "/",
       path === "/" ? "#writing" : "/#writing",
       path === "/" ? "#projects" : "/#projects",
     ]) {
@@ -93,6 +93,24 @@ try {
   await visit("/");
   for (const id of ["writing", "projects", "intro"])
     assert.equal(await page.locator("#" + id).count(), 1);
+  // The wordmark should keep this document and its WebGL context alive.
+  const shelf = await page.locator("#room canvas").first().elementHandle();
+  await page.evaluate(() => window.scrollTo({ top: 24, behavior: "instant" }));
+  await page.locator('nav a[href="#room"]').click();
+  await page.waitForFunction(() => window.scrollY === 0);
+  assert(await shelf.evaluate((canvas) => canvas.isConnected));
+  const explore = page.locator("#discover");
+  await explore.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("#shelf-links button:visible").count(), 9);
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.locator("#shelf-links :focus").getAttribute("data-action"),
+    "chat",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await explore.getAttribute("aria-expanded"), "false");
+  assert(await explore.evaluate((el) => document.activeElement === el));
   assert(sitemap.includes("/</loc>"));
   assert(!sitemap.includes("/about/"));
   const gallery = page.locator("#photography a");
