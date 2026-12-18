@@ -51,6 +51,59 @@ async function pause(page: Page, name: string) {
   await page.waitForTimeout(500);
   await page.screenshot({ path: dir + "/" + name + ".jpg", quality: 94 });
 }
+// Sample in the page so browser round trips cannot skip the dissolve.
+async function watchBoard(page: Page) {
+  return page.evaluateHandle(() => {
+    const canvas = document.querySelector("#room canvas")!;
+    const visibleTransforms = new Set<string>();
+    const phases: string[] = [];
+    let closing = false;
+    let frame = 0;
+    function sample() {
+      frame = requestAnimationFrame(sample);
+      const dialog = document.querySelector("#chess[open]");
+      if (!dialog) return;
+      const opacity = Number(getComputedStyle(dialog).opacity);
+      const transform = getComputedStyle(canvas).transform;
+      if (opacity > 0) visibleTransforms.add(transform);
+      if (opacity === 1 || transform === "none") return;
+      const phase = opacity > 0 ? "fade" : "zoom";
+      const step = phase + (closing ? " out" : " in");
+      if (phases.at(-1) !== step) phases.push(step);
+    }
+    sample();
+    return {
+      opened() {
+        closing = true;
+        const grid = document
+          .querySelector(".game-grid")!
+          .getBoundingClientRect();
+        const box = canvas.getBoundingClientRect();
+        const sx = box.width / canvas.clientWidth;
+        const sy = box.height / canvas.clientHeight;
+        // Printed squares at the 1080 × 720 shelf pose, before the zoom.
+        return {
+          opacity: getComputedStyle(document.querySelector("#chess")!).opacity,
+          transform: getComputedStyle(canvas).transform,
+          errors: {
+            x: box.x + 648.8 * sx - (grid.x + grid.width / 2),
+            y: box.y + 158.4 * sy - (grid.y + grid.height / 2),
+            width: 89.9 * sx - grid.width,
+            height: 84.2 * sy - grid.height,
+          },
+        };
+      },
+      finish() {
+        cancelAnimationFrame(frame);
+        return {
+          phases,
+          transforms: [...visibleTransforms],
+          returned: getComputedStyle(canvas).transform,
+        };
+      },
+    };
+  });
+}
 try {
   const [a, b] = await Promise.all([visit(false), visit(true)]);
   await a.click("#time");
@@ -83,12 +136,21 @@ try {
   await a.waitForTimeout(700);
   await a.mouse.move(650, 145);
   await pause(a, "hover-chess");
+  const motion = await watchBoard(a);
   await a.mouse.click(650, 145);
   await explore(b, "chess");
   for (const page of [a, b])
-    await page.waitForSelector("#chess[data-online=true]", {
-      state: "attached",
-    });
+    await page.waitForSelector(
+      "#chess[open][data-online=true]:not([data-moving])",
+    );
+  const board = await motion.evaluate((m) => m.opened());
+  assert.equal(board.opacity, "1");
+  for (const [dimension, error] of Object.entries(board.errors))
+    assert(Math.abs(error) < 5, `Chess grid ${dimension} off by ${error}px`);
+  assert.equal(
+    await b.locator("#chess").evaluate((d) => d.getAnimations().length),
+    0,
+  );
   const turn = await b.locator(".game-turn").innerText();
   await a.locator(".game-grid .movable").first().click();
   await a.locator(".game-grid .target").first().click();
@@ -105,6 +167,21 @@ try {
   await pause(b, "board-phone");
   await a.click(".game-close");
   await b.keyboard.press("Escape");
+  for (const page of [a, b])
+    await page.waitForSelector("#chess", { state: "detached" });
+  const result = await motion.evaluate((m) => m.finish());
+  assert.deepEqual(result.phases, [
+    "zoom in",
+    "fade in",
+    "fade out",
+    "zoom out",
+  ]);
+  assert.deepEqual(
+    result.transforms,
+    [board.transform],
+    "Shelf moved during dissolve",
+  );
+  assert.equal(result.returned, "none");
   for (const id of ["leica", "pentax", "portra", "cinestill", "gold"]) {
     await explore(b, id);
     await b.waitForSelector("#filter-" + id + " a");

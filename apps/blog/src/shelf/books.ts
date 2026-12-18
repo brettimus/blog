@@ -744,20 +744,20 @@ export function games(image: HTMLImageElement) {
     veneer(0, 0, 768, "#754327", true);
     c.strokeStyle = "#d9af72";
     c.lineWidth = 3;
-    c.strokeRect(38, 38, 692, 692);
+    c.strokeRect(26, 26, 716, 716);
     c.font = "bold 19px Georgia";
     c.fillStyle = "#edcf9f";
     c.textAlign = "center";
     for (let i = 0; i < 8; i++) {
-      const n = 90 + i * 84;
-      c.fillText("ABCDEFGH"[i], n, 753);
-      c.fillText(String(8 - i), 19, n + 7);
+      const n = 76 + i * 88;
+      c.fillText("ABCDEFGH"[i], n, 762);
+      c.fillText(String(8 - i), 12, n + 7);
       for (let j = 0; j < 8; j++) {
         const dark = !!((i + j) % 2);
         veneer(
-          48 + i * 84,
-          48 + j * 84,
-          84,
+          32 + i * 88,
+          32 + j * 88,
+          88,
           dark
             ? ["#75422a", "#64351f", "#6e402b"][Math.floor(random() * 3)]
             : ["#ebcc99", "#dabb8b", "#e2c197"][Math.floor(random() * 3)],
@@ -766,11 +766,13 @@ export function games(image: HTMLImageElement) {
       }
     }
     c.fillStyle = "#351707cc";
-    c.fillRect(382, 0, 4, 768);
+    c.fillRect(0, 382, 768, 4);
     c.fillStyle = "#ffe4a969";
-    c.fillRect(386, 0, 2, 768);
+    c.fillRect(0, 386, 768, 2);
   });
   const varnish = face(board, checks, 29.5, 29.5, 0, 15, 0.73);
+  varnish.name = "chess-face";
+  varnish.userData.gridWidth = (29.5 * (8 * 88)) / 768;
   varnish.material.roughness = 0.42;
   varnish.material.bumpMap = checks;
   varnish.material.bumpScale = 0.014;

@@ -1,3 +1,4 @@
+import { boardView } from "./board-view";
 import { explore } from "./explore";
 import { film } from "./film";
 import { finishWood } from "./materials";
@@ -107,7 +108,7 @@ async function start() {
     ray = new T.Raycaster();
   let active: T.Object3D | undefined,
     request = 0;
-  // Move both the optical axis and focal length, keeping the board square.
+  // The Mac uses the perspective camera. Chess uses a fixed projection.
   // Stop drawing while the live panel obscures the scene.
   const axis = new T.Vector3(0, 43, 15);
   const rest = axis.clone();
@@ -121,19 +122,22 @@ async function start() {
         done: () => void;
       }
     | undefined;
+  const face = top.getObjectByName("chess-face")!;
+  menu.setBoard(() => {
+    active = undefined;
+    return boardView(renderer, scene, camera, face);
+  });
+  document.addEventListener("boots:exit", schedule);
   menu.setFocus(
     (activity) =>
       new Promise<void>((resolve) => {
         approach?.done();
-        const mac = activity === "chat";
-        const to = activity
-          ? new T.Vector3(mac ? -37 : 26.5, mac ? 94 : 92, mac ? 26 : 6)
-          : rest;
+        const to = activity ? new T.Vector3(-37, 94, 26) : rest;
         const dest = activity
           ? Math.min(
-              mac ? 5.2 : 4.1,
+              5.2,
               (2 * Math.tan((camera.fov * Math.PI) / 360) * 309) /
-                ((mac ? 25 : 32) * Math.max(1, 1 / camera.aspect)),
+                (25 * Math.max(1, 1 / camera.aspect)),
             )
           : 1;
         if (activity) {
@@ -158,6 +162,9 @@ async function start() {
       : 1 - Math.exp(-Math.min(now - previous, 40) / 60);
     previous = now;
     request = 0;
+    // A close-up uses the exact pose captured on click. Freeze parallax
+    // and timer updates until the original view is visible again.
+    if (room.hasAttribute("data-playing")) return;
     let moving = false;
     for (const { o, z } of interactive) {
       const dest = z + (active === o ? 6 : 0);
@@ -370,6 +377,7 @@ async function start() {
     }
     canvas.style.cursor = active ? "pointer" : "";
     const action = active && actions.get(active);
+    if (action === "chess") menu.warmChess();
     if (last === active && !hint.hidden) return schedule();
     if (active) {
       const box =
@@ -403,7 +411,7 @@ async function start() {
   canvas.onpointermove = pick;
   canvas.onpointerleave = () => {
     active = undefined;
-    pointer.set(0, 0);
+    if (!menu.busy) pointer.set(0, 0);
     el("hint").hidden = true;
     schedule();
   };

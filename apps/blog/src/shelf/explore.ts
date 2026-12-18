@@ -1,12 +1,23 @@
-export type Activity = "chat" | "chess";
-type Focus = (activity?: Activity) => Promise<void>;
+import type { BoardSource } from "../chess/transition";
+type Focus = (activity?: "chat") => Promise<void>;
 export function explore() {
   const menu = document.getElementById("explore")!;
   const trigger = document.getElementById("discover")!;
   const list = document.getElementById("shelf-links")!;
   const hint = document.getElementById("hint")!;
   let focus: Focus = async () => {};
+  let board: (() => BoardSource) | undefined;
+  let grain: HTMLImageElement | undefined;
+  const chessModule = "/chess.js";
+  function warmChess() {
+    if (grain) return;
+    grain = new Image();
+    grain.src = "/shelf/chess-grain.jpg";
+    void grain.decode().catch(() => {});
+    void import(chessModule).catch(() => {});
+  }
   let busy = false;
+  let mac = false;
   let token = 0;
   function expand(open: boolean) {
     trigger.setAttribute("aria-expanded", String(open));
@@ -31,7 +42,7 @@ export function explore() {
     token++;
     busy = false;
     menu.removeAttribute("aria-busy");
-    if (!returning) void focus();
+    if (mac && !returning) void focus();
     returning = false;
   }
   document.addEventListener("boots:exit", exit);
@@ -61,13 +72,20 @@ export function explore() {
     const current = ++token;
     menu.setAttribute("aria-busy", "true");
     try {
-      // Each activity is bundled separately. Ordinary visits never load the clients.
+      mac = action === "chat";
+      if (action === "chess") {
+        warmChess();
+        const client = await import(chessModule);
+        if (current !== token) return;
+        menu.removeAttribute("aria-busy");
+        client.openChess(board);
+        return;
+      }
       const path = "/" + action + ".js";
       const [client] = await Promise.all([import(path), focus(action)]);
       if (current !== token) return;
       menu.removeAttribute("aria-busy");
-      if (action === "chat") await client.openChat();
-      else await client.openChess();
+      await client.openChat();
     } catch (error) {
       if (current !== token) return;
       exit();
@@ -79,10 +97,17 @@ export function explore() {
   for (const button of list.querySelectorAll<HTMLButtonElement>(
     "[data-action]",
   )) {
+    if (button.dataset.action === "chess") {
+      button.onpointerenter = button.onfocus = warmChess;
+    }
     button.onclick = () => void launch(button.dataset.action!);
   }
   return {
     launch,
+    warmChess,
+    setBoard(fn: () => BoardSource) {
+      board = fn;
+    },
     setFocus(fn: Focus) {
       focus = fn;
     },

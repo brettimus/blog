@@ -1,17 +1,17 @@
 html:has(#chess[open]) {overflow:hidden}
 #chess {
   position:fixed;inset:0;border:0;padding:0;margin:auto;max-width:none;max-height:none;
-  width:100%;height:100%;background:transparent;color:#fff4db;
+  width:100%;height:100%;background:linear-gradient(130deg,#4c3226,#1c1716);color:#fff4db;
   font:400 15px/1.3 "Space Grotesk",system-ui,sans-serif;
   --size:min(98vw,100dvh - 175px,760px);
 }
 #chess[open] {display:grid;place-items:center}
-#chess::backdrop {background:linear-gradient(130deg,#482819aa,#191411ec);backdrop-filter:blur(20px)}
+#chess::backdrop {background:transparent}
 #chess button {border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
 #chess button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .game {width:var(--size);isolation:isolate;}
 html:not([data-shelf="night"]) #chess {color:#30221a}
-html:not([data-shelf="night"]) #chess::backdrop {background:linear-gradient(125deg,#fff5e3ef,#ddc6a9ed 50%,#bca28be8)}
+html:not([data-shelf="night"]) #chess {background:linear-gradient(125deg,#fff5e3,#ddc6a9 50%,#bca28b)}
 .game-head,.game-foot {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .game-head {margin:0 10px 16px;text-align:right}
 .game-turn {font:500 clamp(19px,2.4vw,27px)/1.15 var(--type)}
@@ -74,3 +74,14 @@ html:not([data-shelf="night"]) #chess::backdrop {background:linear-gradient(125d
 #chess .game-info {font-size:11px;letter-spacing:.1em;min-height:44px}
 #game-help {position:relative}
 #game-rules {position:absolute;bottom:100%;left:0;width:max-content;max-width:60vw;background:var(--print);color:var(--ink);padding:8px 12px;border-radius:4px;box-shadow:0 2px 12px #0002}
+
+@media (prefers-reduced-motion:no-preference) {
+  #room.ready :is(nav,#explore,#clock), #room.ready::after {transition:opacity 160ms ease}
+  #room.ready[data-playing] :is(nav,#explore,#clock), #room.ready[data-playing]::after {opacity:0}
+}
+
+#room #chess-detail {
+  position:absolute;inset:0;pointer-events:none;animation:none;
+  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);
+  mask-composite:intersect;
+}

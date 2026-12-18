@@ -224,7 +224,7 @@ html:has(#viewer[open]) {overflow:hidden}
 html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto min(100svh,135vw) no-repeat url(/shelf/still.jpg)}
 @keyframes reveal-control {from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  #room.ready #clock{animation:reveal-control .4s .45s both}
+  #room.ready #clock{animation:reveal-control .4s .45s backwards}
 }
 @media(prefers-reduced-motion:reduce){
   #room.ready canvas{animation:none}
@@ -238,8 +238,8 @@ html:not([data-shelf]) #room:not(.ready) canvas{opacity:1;background:center/auto
 #hint::after {content:"";position:absolute;left:50%;top:calc(100% + 3px);width:1px;height:8px;background:currentColor;opacity:.7}
 html[data-shelf=night] #room #hint {color:#fff7e8;text-shadow:0 0 2px #ffae55,0 0 7px #ffad58,0 0 16px #ff954b}
 @media (prefers-reduced-motion:no-preference) {
-  :is(#boots-chat,#chess)[open],:is(#boots-chat,#chess)[open]::backdrop {animation:room-dissolve 280ms ease-out both}
-  :is(#boots-chat,#chess)[data-leaving],:is(#boots-chat,#chess)[data-leaving]::backdrop {animation:room-return 240ms ease-in both;pointer-events:none}
+  #boots-chat[open],#boots-chat[open]::backdrop {animation:room-dissolve 280ms ease-out both}
+  #boots-chat[data-leaving],#boots-chat[data-leaving]::backdrop {animation:room-return 240ms ease-in both;pointer-events:none}
   @keyframes room-dissolve {from{opacity:0}}
   @keyframes room-return {to{opacity:0}}
 }

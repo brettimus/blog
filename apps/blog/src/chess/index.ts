@@ -1,4 +1,4 @@
-import { roomExit } from "../room-dialog";
+import { presentBoard, type BoardSource } from "./transition";
 import { Chess, type Square, type PieceSymbol, type Color } from "chess.js";
 import { carving, veneer } from "./wood";
 
@@ -25,7 +25,7 @@ const square = (index: number) =>
 const indexOf = (pos: Square) =>
   (8 - Number(pos[1])) * 8 + files.indexOf(pos[0]);
 
-export function openChess() {
+export function openChess(source?: () => BoardSource) {
   if (document.querySelector("#chess")) return;
   const dialog = document.createElement("dialog");
   dialog.id = "chess";
@@ -345,7 +345,7 @@ export function openChess() {
       render();
     };
   }
-  node("close").onclick = roomExit(dialog);
+
   const info = node("info"),
     rules = dialog.querySelector<HTMLElement>("#game-rules")!;
   info.onclick = () => {
@@ -360,6 +360,6 @@ export function openChess() {
     dialog.remove();
     document.dispatchEvent(new Event("boots:exit"));
   };
-  dialog.showModal();
+  node("close").onclick = presentBoard(dialog, grid, source);
   connect();
 }

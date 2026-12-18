@@ -50,33 +50,10 @@ export function veneer(frame: HTMLElement, cells: HTMLElement[]) {
     "beforeend",
     `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${gradients.map(([id, ...colors]) => `<linearGradient id="lathe-${id}">${colors.map((c, i) => `<stop offset="${[0, 0.15, 0.26, 0.42, 0.62, 0.87, 1][i]}" stop-color="${c}"/>`).join("")}</linearGradient>`).join("")}</defs></svg>`,
   );
-  const texture = document.createElement("canvas");
-  texture.width = texture.height = 640;
-  const c = texture.getContext("2d")!;
-  let seed = 87352;
+  frame.style.setProperty("--grain", "url(/shelf/chess-grain.jpg)");
+  // Continue the original random sequence after drawing the grain.
+  let seed = 26682680;
   const random = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
-  c.fillStyle = "#888";
-  c.fillRect(0, 0, 640, 640);
-  for (let i = -40; i < 680; i++) {
-    c.strokeStyle = random() < 0.5 ? "white" : "black";
-    c.globalAlpha = 0.04 + random() * 0.26;
-    c.lineWidth = 0.25 + random() * 2;
-    const bend = 18 * Math.sin(i / 77) + random() * 2;
-    c.beginPath();
-    c.moveTo(i, 0);
-    c.bezierCurveTo(i + bend * 3, 230, i - 20, 400, i, 640);
-    c.stroke();
-  }
-  const pixels = c.getImageData(0, 0, 640, 640);
-  for (let n = 0; n < pixels.data.length; n += 4) {
-    const noise = (random() - 0.5) * 68;
-    for (let k = 0; k < 3; k++) pixels.data[n + k] += noise;
-  }
-  c.putImageData(pixels, 0, 0);
-  frame.style.setProperty(
-    "--grain",
-    `url(${texture.toDataURL("image/jpeg", 0.87)})`,
-  );
   for (const [i, cell] of cells.entries()) {
     cell.style.backgroundPosition = `${random() * 100}% ${random() * 100}%`;
     if (i % 8 === 0 || i >= 56) {
