@@ -1,8 +1,9 @@
-// The same nine buttons use the wall beside the shelf, or the space above
+// The same ten buttons use the wall beside the shelf, or the space above
 // and below it on a phone. Portrait coordinates are [width fraction, row].
 const portrait = {
-  chat: [0.19, 0],
-  chess: [0.62, 0],
+  terminal: [0.19, 0],
+  trio: [0.49, 0],
+  chess: [0.8, 0],
   rollei: [0.415, 1],
   pentax: [0.835, 1],
   gold: [0.16, 2],
@@ -88,9 +89,17 @@ export function atlas(list: HTMLElement) {
         y = h * 0.898;
         edgeName = "bottom";
       } else {
-        const left = id === "chat";
+        const left = id === "terminal" || id === "trio";
         x = w / 2 + (left ? -edge : edge);
-        y = h * (row === 0 ? 0.2 : id === "rollei" ? 0.372 : 0.515);
+        y =
+          h *
+          (id === "trio"
+            ? 0.105
+            : row === 0
+              ? 0.22
+              : id === "rollei"
+                ? 0.372
+                : 0.515);
         edgeName = left ? "left" : "right";
       }
       button.dataset.edge = edgeName;

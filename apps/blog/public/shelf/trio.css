@@ -1,0 +1,38 @@
+#trio {
+  margin:auto; padding:0; border:0; background:none; color:#fff6e2; width:min(94vw,740px,104dvh);max-height:96dvh;
+  font:500 16px/1.35 var(--type);border-radius:18px;box-shadow:0 24px 80px #19070080;
+}
+#trio::backdrop {background:#271710aa;backdrop-filter:blur(8px)}
+#trio section {padding:clamp(14px,3vw,30px);background:linear-gradient(115deg,#43180dbc,#301309d9),url(chess-grain.jpg) center/cover;box-shadow:inset 0 1px 2px #ffdead90,inset 0 -3px 4px #210902;border-radius:inherit}
+#trio :is(header,footer) {display:flex;align-items:center;justify-content:space-between;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit}
+#trio h2 {font:normal clamp(32px,5vh,48px)/1 Georgia,serif;color:inherit;margin:0;letter-spacing:-.05em}
+#trio button {border:none;background:none;cursor:pointer;color:inherit;font:inherit;min-height:44px;touch-action:manipulation}
+#trio header button {width:74px;padding:0;text-align:left}
+#trio header .hint {text-align:right}
+#trio button:focus-visible {outline:3px solid white;outline-offset:3px}
+#trio p {text-align:center;text-wrap:balance;font-size:clamp(14px,2vh,17px);margin:12px auto 6px;max-width:44ch;color:inherit;line-height:1.35}
+#trio .features {text-align:center;letter-spacing:.08em;font-size:13px;color:#edc894}
+#trio .tiles {display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(9px,1.8vw,16px);margin:clamp(14px,3vh,26px) 0}
+#trio .tiles button {padding:5%;height:clamp(56px,16dvh,118px);border-radius:9%;background:linear-gradient(150deg,#fffdf1,#f3e7d0);box-shadow:inset 0 1px 2px white,0 3px #cdbba1,0 6px 9px #1f0809a8}
+#trio svg {width:100%;height:100%;display:block}
+#trio .tiles [aria-pressed=true] {transform:translateY(-3px);box-shadow:0 0 0 3px #f6bd4b,0 8px 10px #180900a1;background:#fff2c4}
+#trio [data-result=match] [aria-pressed=true] {background:#c9f4d8}
+#trio [data-result=miss] [aria-pressed=true] {background:#ffd3bf}
+#trio footer {font-size:14px;min-height:20px;text-align:left}
+#trio .found {white-space:nowrap;color:#edc894}
+@media(max-width:600px) and (orientation:portrait){
+ #trio .tiles {grid-template-columns:repeat(3,1fr)}
+ #trio .tiles button {height:clamp(52px,calc((94dvh - 238px)/4),88px)}
+}
+@media(max-height:500px){
+ #trio {width:96vw}
+ #trio section {padding:6px 15px}
+ #trio p {margin:0;max-width:none;font-size:12px}
+ #trio .tiles {margin:9px 0;gap:8px}
+ #trio .tiles button {padding:2px;height:max(44px,calc((94dvh - 160px)/3))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #trio .tiles button {transition:transform .14s,box-shadow .14s}
+ #trio[open] {animation:room-dissolve .25s ease-out}
+ #trio[data-leaving] {animation:room-return .24s both}
+}

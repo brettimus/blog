@@ -1516,13 +1516,21 @@ export default function Photography() {
                       aria-haspopup="dialog"
                       style={{ flexGrow: width / height }}
                     >
-                      <img
-                        src={`/film/${key}-sm.webp`}
-                        loading="lazy"
-                        alt={alt}
-                        width={width}
-                        height={height}
-                      />
+                      <div
+                        style={{
+                          contentVisibility: "auto",
+                          aspectRatio: `${width} / ${height}`,
+                        }}
+                      >
+                        <img
+                          decoding="async"
+                          src={`/film/${key}-sm.webp`}
+                          loading="lazy"
+                          alt={alt}
+                          width={width}
+                          height={height}
+                        />
+                      </div>
                       <span>
                         <small>{String(++number).padStart(2, "0")}</small>
                         {title}

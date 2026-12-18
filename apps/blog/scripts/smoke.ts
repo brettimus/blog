@@ -155,11 +155,11 @@ try {
   const explore = page.locator("#discover");
   await explore.focus();
   await page.keyboard.press("Enter");
-  assert.equal(await page.locator("#shelf-links button:visible").count(), 9);
+  assert.equal(await page.locator("#shelf-links button:visible").count(), 10);
   await page.keyboard.press("Tab");
   assert.equal(
     await page.locator("#shelf-links :focus").getAttribute("data-action"),
-    "chat",
+    "terminal",
   );
   await page.keyboard.press("Escape");
   assert.equal(await explore.getAttribute("aria-expanded"), "false");

@@ -432,8 +432,8 @@ html:not([data-shelf]) #room::before, [data-shelf-preview] #room::before {
 }
 html[data-shelf=night] #room #hint {color:#fff7e8;text-shadow:0 0 2px #ffae55,0 0 7px #ffad58,0 0 16px #ff954b}
 @media (prefers-reduced-motion:no-preference) {
-  #boots-chat[open],#boots-chat[open]::backdrop {animation:room-dissolve 280ms ease-out both}
-  #boots-chat[data-leaving],#boots-chat[data-leaving]::backdrop {animation:room-return 240ms ease-in both;pointer-events:none}
+  #boots-terminal[open],#boots-terminal[open]::backdrop {animation:room-dissolve 280ms ease-out both}
+  #boots-terminal[data-leaving],#boots-terminal[data-leaving]::backdrop {animation:room-return 240ms ease-in both;pointer-events:none}
   @keyframes room-dissolve {from{opacity:0}}
   @keyframes room-return {to{opacity:0}}
 }

@@ -1,4 +1,4 @@
-// Run only against an isolated local cf dev server. Mutates both local rooms.
+// Run only against an isolated local cf dev server. Mutates the local chess board.
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 const origin = "http://127.0.0.1:" + Number(process.argv[2] || 8931);
@@ -43,31 +43,14 @@ assert.equal((await b.next()).type, "error");
 a.close();
 b.close();
 console.log("Chess passed");
-const c = connect("chat"),
-  d = connect("chat");
-assert.equal((await c.next()).type, "history");
-assert.equal((await d.next()).type, "history");
-const text = crypto.randomUUID();
-const msg = { type: "message", text, name: "local-test", nonce: "test" };
-for (const name of [" BoOtS ", "1234567890123"]) {
-  c.send({ ...msg, name });
-  const denied = await c.next();
-  assert.equal(denied.message, "Invalid name or message.");
-  await Bun.sleep(2050);
-}
-c.send(msg);
-const echo = await c.next(),
-  other = await d.next();
-assert.equal(echo.nonce, msg.nonce);
-assert.equal(other.text, text);
-assert.equal(other.id, echo.id);
-assert(!("nonce" in other));
-c.send(msg);
-assert.equal((await c.next()).type, "error");
-c.close();
-d.close();
-const e = connect("chat");
-assert.equal((await e.next()).messages.at(-1).id, echo.id);
-e.close();
-console.log("Chat passed");
+assert.equal((await fetch(origin + "/api/chat")).status, 404);
+const retired = new WebSocket(origin.replace("http:", "ws:") + "/api/chat", {
+  headers: { origin },
+});
+await new Promise<void>((resolve, reject) => {
+  retired.onopen = () => reject(new Error("Chat still accepts connections"));
+  retired.onerror = () => resolve();
+  setTimeout(() => reject(new Error("Chat rejection timeout")), 4000);
+});
+console.log("Chat retired");
 process.exit(0);

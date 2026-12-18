@@ -5,7 +5,7 @@ Use one goal per change. Record the starting commit, device, time on the shelf c
 ## Repeat the test
 
 Run bun run verify and then bun run preview from the repository root.
-In a second terminal, run the following against the local preview only. These tests write messages and move pieces.
+In a second terminal, run the following against the local preview only. These tests move chess pieces.
 
 ```sh
 cd apps/blog
@@ -14,7 +14,7 @@ bun scripts/rooms.ts 8894 "$(mktemp -d)"
 bun scripts/explore.ts 8894
 ```
 
-Use a fresh preview data directory if the local game is over. Check reconnects, expired history and stale moves. The public chat keeps up to 50 messages for two hours. Chess retains its position between visits.
+Use a fresh preview data directory if the local game is over. Check reconnects and stale moves. The contact terminal runs locally. Trio stores only the number of matches in this browser. Chess retains its position between visits.
 
 ## Review a change
 
@@ -22,7 +22,7 @@ Use a fresh preview data directory if the local game is over. Check reconnects, 
 2. Record a cold load, fast hover, object selection and return at morning, noon and night. Capture the phone layout, reduced motion and disabled WebGL. Check the first and last frame for jumps. Compare frame times and download size with the starting commit.
 3. In Herdr, give Yogy (yogy) the two captures without labels. Ask which looks more natural and why. Ask Clyde (clyde) to identify the first frame where motion breaks. Share public assets and synthetic test data only.
 4. Keep a change if it fixes the defect without new flicker, hit area errors or keyboard traps. Repeat the tests. Record the result in the commit.
-5. Coordinate with the gallery owner. Scan the outgoing Git range for secrets. Release from the tested commit. Check live connections without sending public messages or changing the board.
+5. Coordinate with the gallery owner. Scan the outgoing Git range for secrets. Release from the tested commit. Check live connections without changing the board.
 
 ## Next experiments in order
 

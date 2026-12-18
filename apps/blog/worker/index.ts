@@ -1,15 +1,12 @@
-import { userError } from "../src/chat/user";
 import { DurableObject } from "cloudflare:workers";
 import { Chess } from "chess.js";
 
-const chat = "/api/chat";
 const chess = "/api/chess";
-const ttl = 2 * 60 * 60 * 1000;
 
 export default {
   async fetch(request, _env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== chat && url.pathname !== chess)
+    if (url.pathname !== chess)
       return new Response("Not found", { status: 404 });
     if (
       request.method !== "GET" ||
@@ -54,8 +51,8 @@ export class Room extends DurableObject<unknown> {
   private sql = this.ctx.storage.sql;
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env);
-    this.sql
-      .exec(`CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, name TEXT, text TEXT, at INTEGER);
+    // The old chat room wakes on its cleanup alarm. Discard its history then.
+    this.sql.exec(`DROP TABLE IF EXISTS messages;
       CREATE TABLE IF NOT EXISTS game (id INTEGER PRIMARY KEY, board TEXT);
       CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, until INTEGER, count INTEGER)`);
   }
@@ -86,7 +83,6 @@ export class Room extends DurableObject<unknown> {
     return true;
   }
   async fetch(request: Request) {
-    const isChat = new URL(request.url).pathname === chat;
     // Rotate the connection key and retain no raw addresses in room storage.
     const ip = request.headers.get("CF-Connecting-IP") ?? "local";
     const bytes = await crypto.subtle.digest(
@@ -103,30 +99,15 @@ export class Room extends DurableObject<unknown> {
       return new Response("Try later", { status: 429 });
     this.ctx.waitUntil(this.ensureCleanup());
     const [client, ws] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(ws, [id, isChat ? chat : chess]);
-    const payload = isChat
-      ? {
-          type: "history",
-          messages: this.sql
-            .exec(
-              "SELECT * FROM messages WHERE at>? ORDER BY rowid",
-              Date.now() - ttl,
-            )
-            .toArray(),
-        }
-      : state(this.board());
-    ws.send(JSON.stringify(payload));
+    this.ctx.acceptWebSocket(ws, [id, chess]);
+    ws.send(JSON.stringify(state(this.board())));
     return new Response(null, { status: 101, webSocket: client });
   }
   async alarm() {
     const now = Date.now();
     this.sql.exec("DELETE FROM limits WHERE until<=?", now);
-    this.sql.exec("DELETE FROM messages WHERE at<=?", now - ttl);
     const { next } = this.sql
-      .exec<{ next: number | null }>(
-        "SELECT min(t) AS next FROM (SELECT min(until) AS t FROM limits UNION ALL SELECT min(at)+? FROM messages)",
-        ttl,
-      )
+      .exec<{ next: number | null }>("SELECT min(until) AS next FROM limits")
       .one();
     if (next !== null)
       await this.ctx.storage.setAlarm(Math.max(now + 60000, next));
@@ -135,9 +116,9 @@ export class Room extends DurableObject<unknown> {
     if (typeof raw !== "string" || raw.length > 2048)
       return ws.close(1009, "Unsupported message");
     const [id, path] = this.ctx.getTags(ws);
-    const isChat = path === chat;
+    if (path !== chess) return ws.close(1001, "Room retired");
     if (
-      !this.allowed("post:" + id, isChat ? 2000 : 5000, isChat ? 1 : 6) ||
+      !this.allowed("post:" + id, 5000, 6) ||
       !this.allowed("room", 1000, 20)
     ) {
       const strikes = (ws.deserializeAttachment() ?? 0) + 1;
@@ -155,38 +136,6 @@ export class Room extends DurableObject<unknown> {
       return fail(ws, "Invalid JSON.");
     }
     if (!data || typeof data !== "object") return fail(ws, "Invalid message.");
-    if (isChat) {
-      const { name, text, type, nonce } = data;
-      if (
-        type !== "message" ||
-        typeof name !== "string" ||
-        typeof text !== "string" ||
-        userError(name) ||
-        !text.trim() ||
-        text.length > 280 ||
-        /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(text)
-      )
-        return fail(ws, "Invalid name or message.");
-      const message = {
-        type,
-        id: crypto.randomUUID(),
-        name: name.trim(),
-        text: text.trim(),
-        at: Date.now(),
-      };
-      this.sql.exec(
-        "INSERT INTO messages VALUES(?,?,?,?)",
-        message.id,
-        message.name,
-        message.text,
-        message.at,
-      );
-      this.sql.exec(
-        "DELETE FROM messages WHERE rowid IN (SELECT rowid FROM messages ORDER BY rowid DESC LIMIT -1 OFFSET 50)",
-      );
-      this.broadcast(message, ws, nonce);
-      return;
-    }
     let board = this.board();
     if (data.version !== board.version) {
       ws.send(JSON.stringify(state(board)));
@@ -238,16 +187,12 @@ export class Room extends DurableObject<unknown> {
     if (next === null || next > Date.now() + 60000)
       await this.ctx.storage.setAlarm(Date.now() + 60000);
   }
-  private broadcast(message: object, sender?: WebSocket, nonce?: unknown) {
+  private broadcast(message: object) {
     const shared = JSON.stringify(message);
     for (const ws of this.ctx.getWebSockets()) {
       if (ws.readyState !== WebSocket.OPEN) continue;
       try {
-        ws.send(
-          ws === sender && typeof nonce === "string" && nonce.length <= 64
-            ? JSON.stringify({ ...message, nonce })
-            : shared,
-        );
+        ws.send(shared);
       } catch {
         // A disappearing peer must not interrupt delivery to the rest of the room.
         continue;

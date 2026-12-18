@@ -1,6 +1,7 @@
 export const scripts = {
   "/shelf.js": "src/shelf/main.ts",
-  "/chat.js": "src/chat/index.ts",
+  "/terminal.js": "src/terminal/index.ts",
+  "/trio.js": "src/trio/index.ts",
   "/chess.js": "src/chess/index.ts",
 };
 export async function shelfBundle(source: string) {

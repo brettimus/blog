@@ -1,5 +1,6 @@
 const items = [
-  ["chat", "Mac", "Open chat"],
+  ["terminal", "Mac", "Open terminal"],
+  ["trio", "Trio", "Solo cards"],
   ["chess", "Chess", "Play chess"],
   ["rollei", "Rolleicord", "Photos"],
   ["pentax", "Pentax 67", "Photos"],

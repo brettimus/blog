@@ -180,7 +180,7 @@ async function start() {
       schedule();
     });
   }
-  function focus(activity?: "chat") {
+  function focus(activity?: "terminal") {
     if (!live) return Promise.resolve();
     if (!activity) return travel(rest, 1, 440);
     active = undefined;
@@ -262,7 +262,7 @@ async function start() {
   }
 
   // Measure from the normal shelf view, even if the visitor rotates the
-  // screen during a close-up. This camera only projects the nine markers.
+  // screen during a close-up. This camera only projects the ten markers.
   const overview = camera.clone();
   overview.position.set(rest.x, rest.y + 1, 335);
   overview.lookAt(rest);
@@ -379,10 +379,15 @@ async function start() {
     [cinestill, "cinestill"],
   ]);
   for (const object of top.children)
-    if (object.name === "chat" || object.name === "chess")
+    if (
+      object.name === "trio" ||
+      object.name === "terminal" ||
+      object.name === "chess"
+    )
       actions.set(object, object.name);
   const labels: Record<string, string> = {
-    chat: "Open chat",
+    terminal: "Open terminal",
+    trio: "Play Trio",
     chess: "Play chess",
     pentax: "Pentax 67",
     leica: "M6",
@@ -402,7 +407,10 @@ async function start() {
   const point = new T.Vector3();
   // Use lens and screen centres rather than the centre of each prop's box.
   const markers: Record<Marker, T.Vector3> = {
-    chat: top.getObjectByName("chat")!.localToWorld(new T.Vector3(0, 14, 8.5)),
+    terminal: top
+      .getObjectByName("terminal")!
+      .localToWorld(new T.Vector3(0, 14, 8.5)),
+    trio: top.getObjectByName("trio")!.localToWorld(new T.Vector3(0, 2, 5.4)),
     chess: face.getWorldPosition(new T.Vector3()),
     rollei: rollei.localToWorld(new T.Vector3(0, 9.52, 5)),
     pentax: medium.localToWorld(new T.Vector3(-1.58, 4.7, 8.87)),

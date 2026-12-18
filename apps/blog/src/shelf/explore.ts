@@ -1,6 +1,6 @@
 import type { BoardSource } from "../chess/transition";
 import { atlas } from "./atlas";
-type Focus = (activity?: "chat") => Promise<void>;
+type Focus = (activity?: "terminal") => Promise<void>;
 export function explore() {
   const menu = document.getElementById("explore")!;
   const trigger = document.getElementById("discover")!;
@@ -75,7 +75,7 @@ export function explore() {
       expand(false);
       trigger.focus({ preventScroll: true });
     }
-    if (action !== "chat" && action !== "chess") {
+    if (action !== "trio" && action !== "terminal" && action !== "chess") {
       document.dispatchEvent(
         new CustomEvent("boots:photos", { detail: { filter: action } }),
       );
@@ -85,7 +85,15 @@ export function explore() {
     const current = ++token;
     menu.setAttribute("aria-busy", "true");
     try {
-      mac = action === "chat";
+      mac = action === "terminal";
+      if (action === "trio") {
+        const path = "/" + action + ".js";
+        const [client] = await Promise.all([import(path), map.settle()]);
+        if (current !== token) return;
+        menu.removeAttribute("aria-busy");
+        client.openTrio();
+        return;
+      }
       if (action === "chess") {
         warmChess();
         const [client] = await Promise.all([import(chessModule), map.settle()]);
@@ -98,7 +106,7 @@ export function explore() {
       const [client] = await Promise.all([import(path), focus(action)]);
       if (current !== token) return;
       menu.removeAttribute("aria-busy");
-      await client.openChat();
+      await client.openTerminal();
     } catch (error) {
       if (current !== token) return;
       exit();

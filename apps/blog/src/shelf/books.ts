@@ -508,7 +508,7 @@ export async function games(image: HTMLImageElement) {
   const row = new T.Group();
   // Aged ABS case with a recessed, curved phosphor display.
   const mac = new T.Group();
-  mac.name = "chat";
+  mac.name = "terminal";
   mac.position.x = -38;
   mac.rotation.y = 0.095;
   row.add(mac);
@@ -633,7 +633,7 @@ export async function games(image: HTMLImageElement) {
   game(image, row, "CATAN", "#821f11", 0, 29.6, 7.8, -7, 15.4, 0.065);
   // Small purple card box. The paper sleeve sits just proud of the tray.
   const cards = new T.Group();
-  cards.name = "SET";
+  cards.name = "trio";
   cards.position.set(-5.3, 23.2, 3.8);
   cards.rotation.y = -0.095;
   cards.scale.setScalar(1.1);

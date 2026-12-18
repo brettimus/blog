@@ -58,8 +58,8 @@ try {
         },
       );
     }, layout === "portrait");
-    assert.equal(actions.length, 9);
-    assert.equal(new Set(actions).size, 9);
+    assert.equal(actions.length, 10);
+    assert.equal(new Set(actions).size, 10);
     return actions;
   }
 

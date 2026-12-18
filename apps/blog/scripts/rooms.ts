@@ -1,5 +1,6 @@
-// Local-only browser test. This sends a message and moves a piece.
+// Local-only browser test. This moves a piece.
 // Start against fresh local Cloudflare storage, never the deployed site.
+import { solution } from "../src/trio/rules";
 import { strict as assert } from "node:assert";
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "@playwright/test";
@@ -114,26 +115,37 @@ try {
   await a.waitForSelector("#hint:not([hidden])");
   await pause(a, "hover");
   await a.mouse.click(370, 151);
-  await explore(b, "chat");
-  for (const page of [a, b])
-    await page.waitForSelector("#boots-chat[data-online=true]");
-  await a.fill("#boots-chat input[name=text]", "/user visitor");
-  await a.press("#boots-chat input[name=text]", "Enter");
-  assert.equal(await a.inputValue("#boots-chat input[name=nick]"), "visitor");
-  const text = "hello from the shelf <3";
-  await a.fill("#boots-chat input[name=text]", text);
-  await a.press("#boots-chat input[name=text]", "Enter");
-  await b
-    .locator("#chat-log")
-    .getByText(text, { exact: false })
-    .last()
-    .waitFor();
-  await pause(b, "chat-phone");
-  await pause(a, "chat");
-  await a.fill("#boots-chat input[name=text]", "/quit");
-  await a.press("#boots-chat input[name=text]", "Enter");
-  await b.click("#chat-exit");
+  await explore(b, "terminal");
+  for (const page of [a, b]) {
+    await page.waitForSelector("#boots-terminal[open]");
+    await page.fill("#boots-terminal input[name=command]", "github");
+    await page.press("#boots-terminal input[name=command]", "Enter");
+    await page
+      .locator('#boots-terminal a[href*="github.com/brettimus"]')
+      .last()
+      .waitFor();
+  }
+  await pause(b, "terminal-phone");
+  await pause(a, "terminal");
+  await a.keyboard.press("Escape");
+  await b.click("#terminal-exit");
   await a.waitForTimeout(700);
+  await explore(b, "trio");
+  await b.click("#trio .hint");
+  const hand = await b
+    .locator("#trio .tiles button")
+    .evaluateAll((tiles) => tiles.map((tile) => Number(tile.dataset.id)));
+  const trio = solution(hand)!;
+  await b.click(
+    '#trio [data-id="' + hand.find((id) => !trio.includes(id)) + '"]',
+  );
+  await b.waitForSelector("#trio [data-result=miss]");
+  await b.waitForSelector("#trio [data-result=miss]", { state: "hidden" });
+  for (const id of trio) await b.click('#trio [data-id="' + id + '"]');
+  await b.waitForSelector('#trio .found:text("1 found")');
+  await pause(b, "trio-phone");
+  await b.keyboard.press("Escape");
+  await b.waitForSelector("#trio", { state: "hidden" });
   await a.mouse.move(650, 145);
   await pause(a, "hover-chess");
   const motion = await watchBoard(a);
@@ -199,7 +211,7 @@ try {
   await pause(a, "returned");
   assert.deepEqual(errors, []);
   console.log(
-    "Two sessions passed chat, chess, camera and stock filters, bridge, and exit.",
+    "Two sessions passed terminal, Trio, chess, camera and stock filters, bridge, and exit.",
   );
   await Promise.all([a.close(), b.close()]);
 } finally {
