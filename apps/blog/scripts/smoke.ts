@@ -89,6 +89,24 @@ try {
     });
   });
   assert.deepEqual(poses, [0, -144, -504]);
+  // Both flipbook strips must expose exactly one frame at a time.
+  const projects = loading.locator("#projects");
+  await projects.scrollIntoViewIfNeeded();
+  await projects
+    .locator("img")
+    .evaluateAll((images) =>
+      Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
+    );
+  const frames = await projects
+    .locator(".flipbook-action img, .flipbook-folio svg")
+    .evaluateAll((strips) =>
+      strips.map((strip) => {
+        const axis = strip instanceof SVGElement ? "height" : "width";
+        const size = (el: Element) => parseFloat(getComputedStyle(el)[axis]);
+        return Math.round(size(strip) / size(strip.parentElement!));
+      }),
+    );
+  assert.deepEqual(frames, [12, 12]);
   await loading.close();
   await visit("/");
   for (const id of ["writing", "projects", "intro"])

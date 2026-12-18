@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import Blops from "../components/Blops";
+import Flipbook from "../components/Flipbook";
 import ShelfMenu from "../components/ShelfMenu";
 import Photography from "../components/Photography";
 import BookendLoader from "../components/BookendLoader";
@@ -8,7 +11,8 @@ import type { Post } from "../posts";
 const projects: {
   title: string;
   url: string;
-  image: string;
+  art: ReactNode;
+  imprint?: string;
   description: string;
   kind: "film" | "band" | "game";
   writeupId?: string;
@@ -16,25 +20,39 @@ const projects: {
   {
     title: "The Stick and the Leg",
     url: "https://stick.boots.lol/",
-    image: "happy-pup.png",
+    art: <Flipbook />,
     kind: "film",
+    imprint: "B&W · 24 FPS",
     description:
       "a short film about a dog with a stick and a man with one leg.",
   },
   {
     title: "Vista Boyz",
     url: "https://vistaboyz.party/",
-    image: "aegean-blues.webp",
+    art: (
+      <div className="record">
+        <span className="record-disc" aria-hidden="true" />
+        <div className="record-jacket">
+          <img
+            src="/projects/aegean-blues.webp"
+            width="1000"
+            height="1000"
+            loading="lazy"
+            alt="Aegean Blues album cover"
+          />
+        </div>
+      </div>
+    ),
     kind: "band",
+    imprint: "VBZ-001 · STEREO",
     description: "a real website for a fictional band.",
   },
   {
-    title: "Blops",
+    title: "blops",
     url: "https://blops.boots.lol/",
-    image: "blops.svg",
+    art: <Blops />,
     kind: "game",
-    description:
-      "a little game about what you say to the neighbours in a mossy village.",
+    description: "a little whimsical game with low stakes",
   },
 ];
 
@@ -100,57 +118,20 @@ export default function Home({ posts }: { posts: Post[] }) {
               return (
                 <article key={project.url} data-kind={project.kind}>
                   <a className="project-card" href={project.url}>
-                    <div className="project-stage">
-                      <div
-                        className={
-                          project.kind === "band"
-                            ? "project-lp"
-                            : "project-surface"
-                        }
-                      >
-                        {project.kind === "film" && (
-                          <div className="project-pegbar" aria-hidden="true">
-                            <span className="peg peg-slot" />
-                            <span className="peg peg-round" />
-                            <span className="peg peg-slot" />
-                          </div>
+                    {project.art}
+                    <div className="project-body">
+                      <h3>
+                        <span>{project.title}</span>
+                        {project.imprint && (
+                          <span className="project-imprint" aria-hidden="true">
+                            {project.imprint}
+                          </span>
                         )}
-                        {project.kind === "band" ? (
-                          <div className="record">
-                            <span className="record-disc" aria-hidden="true" />
-                            <div className="record-jacket">
-                              <img
-                                src={"/projects/" + project.image}
-                                width="1000"
-                                height="1000"
-                                loading="lazy"
-                                alt="Aegean Blues album cover"
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="project-frame">
-                            <img src={"/projects/" + project.image} alt="" />
-                          </div>
-                        )}
-                        <div className="project-body">
-                          <h3>
-                            <span>{project.title}</span>
-                            {project.kind === "band" && (
-                              <span
-                                className="record-imprint"
-                                aria-hidden="true"
-                              >
-                                VBZ-001 · STEREO
-                              </span>
-                            )}
-                            <span className="project-arrow" aria-hidden="true">
-                              ↗
-                            </span>
-                          </h3>
-                          <p>{project.description}</p>
-                        </div>
-                      </div>
+                        <span className="project-arrow" aria-hidden="true">
+                          ↗
+                        </span>
+                      </h3>
+                      <p>{project.description}</p>
                     </div>
                   </a>
                   {writeup && (

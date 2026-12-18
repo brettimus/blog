@@ -49,6 +49,14 @@ Consider a client router if several screens need shared state across navigations
 
 See the [design system](docs/DESIGN_SYSTEM.md) and [migration report](docs/MIGRATION.md).
 
+## Project cards
+
+The project links in `src/pages/index.tsx` work without JavaScript. Hover or use Tab to preview the objects. The animations in `public/shelf/projects.css` respect reduced motion.
+
+The flipbook uses one second of *The Stick and the Leg* starting at 00:09. The WebP strip contains twelve 448 × 336 crops from the 24 fps release. Keep its frame count in sync with the handwritten numbers in `Flipbook.tsx`. To compare two more concepts, open [Film alternatives](docs/Film-Alternatives.html) locally. Switch between Super 8 and Clapperboard, then tap the artwork to replay it.
+
+The handheld shows a scene assembled from the blops village tiles, a pink character and the player sprite. The CSS moves the player separately from the village.
+
 ## Shelf prototype
 
 Run `bun run dev` here. The homepage loads Three.js through a separate browser bundle. The clock follows the visitor’s local time with a fixed daily light cycle. Select the time to scrub through a day. Local time clears the lamp override. The wall shader uses a canvas texture to suggest diffused window light. The room has no geographic or seasonal model.
