@@ -18,14 +18,14 @@ type Frame = (zoom: number) => Promise<void>;
 type Project = (id: Marker) => { x: number; y: number };
 
 export function atlas(list: HTMLElement) {
-  const canvas = document.querySelector<HTMLCanvasElement>("#room canvas")!;
   const points = Array.from(list.querySelectorAll("button"), (button, i) => {
-    button.style.setProperty("--delay", i * 27 + "ms");
+    button.style.setProperty("--delay", i * 10 + "ms");
     return {
       button,
       id: button.dataset.action as Marker,
-      line: button.querySelector(".trace")!,
-      star: button.querySelector("g")!,
+      line: button.querySelector<HTMLElement>(".trace")!,
+      tail: button.querySelector<HTMLElement>(".tail")!,
+      star: button.querySelector("svg")!,
       hit: button.querySelector(".target")!,
     };
   });
@@ -40,25 +40,26 @@ export function atlas(list: HTMLElement) {
   }
 
   let project: Project | undefined;
-  function layout() {
-    if (list.inert) return;
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+  let scale = 1;
+  // The camera is fixed at rest. Prepare the guides on resize, so a click
+  // never reads layout after changing the menu text and visibility.
+  function layout(w: number, h: number) {
     // Match the scene's centimetre scale. Reserve room for navigation and
     // controls. A short screen or the static fallback gets a compact index.
     const unit = Math.min(w / 118, h / 160);
     const across = (w / 2 - 150) / (unit * 54),
       down = (h - 366) / (unit * 120);
     const stacked = w < 900 || (across < 1 && down > across);
-    const scale = Math.min(1, stacked ? down : across);
+    scale = Math.min(1, stacked ? down : across);
     const locate = project;
     if (!locate || h < 510 || w < 310 || scale < 0.54) {
       list.dataset.layout = "index";
-      fit(1);
+      scale = 1;
+      if (!list.inert) fit(1);
       return;
     }
     list.dataset.layout = stacked ? "portrait" : "wide";
-    fit(scale);
+    if (!list.inert) fit(scale);
     const span = unit * scale;
     const edge = Math.min(w / 2 - 146, 61 * span + 45);
     const gap = Math.min((w - 350) / 4, Math.max(124, span * 26), 200);
@@ -75,7 +76,7 @@ export function atlas(list: HTMLElement) {
       };
     });
     for (const marker of markers) {
-      const { id, button, line, star, hit } = marker;
+      const { id, button, line, tail, star, hit } = marker;
       const [column, row] = portrait[id];
       let x: number, y: number, edgeName: string;
       if (stacked) {
@@ -95,18 +96,18 @@ export function atlas(list: HTMLElement) {
       button.dataset.edge = edgeName;
       button.style.left = x + "px";
       button.style.top = y + "px";
-      // The SVG origin is the inner edge of the label. Draw back from the
-      // actual lens, roll, print, screen or chess board, in CSS pixels.
+      // Draw from the object to the inner edge of its label. Side labels
+      // have a short horizontal tail. Scale the lines without repainting SVG.
       const dx = marker.x - x,
         dy = marker.y - y;
-      const end =
-        edgeName === "top"
-          ? "0 23"
-          : edgeName === "bottom"
-            ? "0 -23"
-            : Math.sign(dx) * Math.min(78, Math.abs(dx) * 0.32) + " 0 H0";
-      line.setAttribute("d", `M${dx} ${dy} L${end}`);
-      star.setAttribute("transform", `translate(${dx} ${dy})`);
+      const endY = edgeName === "top" ? 23 : edgeName === "bottom" ? -23 : 0;
+      const endX = endY ? 0 : Math.sign(dx) * Math.min(78, Math.abs(dx) * 0.32);
+      star.style.translate = line.style.translate = `${dx}px ${dy}px`;
+      line.style.width = Math.hypot(endX - dx, endY - dy) + "px";
+      line.style.rotate = Math.atan2(endY - dy, endX - dx) + "rad";
+      tail.style.translate = endX + "px";
+      tail.style.width = Math.abs(endX) + "px";
+      tail.style.rotate = endX > 0 ? "180deg" : "0deg";
       // A film roll and its neighbour can be fewer than 10px apart. Never
       // let one star take another's tap. Labels remain full-sized targets.
       let radius = 20;
@@ -124,13 +125,11 @@ export function atlas(list: HTMLElement) {
     connect(fn: Project, resize: Frame) {
       frame = resize;
       project = fn;
-      layout();
     },
     layout,
     toggle(open: boolean) {
       list.inert = !open;
-      if (open) layout();
-      else fit(1);
+      fit(open ? scale : 1);
     },
     // Finish pulling back to the normal framing before measuring the chess grid.
     settle: () => settled,

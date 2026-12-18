@@ -110,7 +110,6 @@ async function start() {
   });
   const pointer = new T.Vector2(),
     ray = new T.Raycaster();
-  let resized = false;
   let active: T.Object3D | undefined,
     request = 0;
   // The Mac uses the perspective camera. Chess uses a fixed projection.
@@ -199,10 +198,6 @@ async function start() {
     camera.position.set(axis.x, axis.y + 1, 335);
     camera.lookAt(axis);
     renderer.render(scene, camera);
-    if (resized) {
-      resized = false;
-      menu.map.layout();
-    }
     if (active && !hint.hidden) positionHint();
     if (moving) schedule();
   }
@@ -210,6 +205,12 @@ async function start() {
     if (!request) request = requestAnimationFrame(draw);
   }
 
+  // Measure from the normal shelf view, even if the visitor rotates the
+  // screen during a close-up. This camera only projects the nine markers.
+  const overview = camera.clone();
+  overview.position.set(rest.x, rest.y + 1, 335);
+  overview.lookAt(rest);
+  overview.updateMatrixWorld();
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -219,7 +220,10 @@ async function start() {
     camera.fov =
       (2 * Math.atan(Math.max(80, 59 / camera.aspect) / 300) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    resized = true;
+    overview.aspect = camera.aspect;
+    overview.fov = camera.fov;
+    overview.updateProjectionMatrix();
+    menu.map.layout(w, h);
     schedule();
   }
   const slider = room.querySelector("input")!,
@@ -467,10 +471,10 @@ async function start() {
   requestAnimationFrame(() => {
     room.classList.add("ready");
     menu.map.connect(
-      // For a resize or interrupted transition, measure at the resting zoom.
-      (id) => markers[id].clone().project(camera).divideScalar(camera.zoom),
+      (id) => markers[id].clone().project(overview),
       (zoom) => travel(rest, zoom, 230),
     );
+    menu.map.layout(canvas.clientWidth, canvas.clientHeight);
     el("clock").hidden = false;
   });
 }

@@ -26,21 +26,26 @@ export default function ShelfMenu() {
         </svg>
         <span>explore</span>
       </button>
-      <div id="shelf-links" role="group" aria-label="Shelf objects" inert>
+      <div
+        id="shelf-links"
+        data-layout="index"
+        role="group"
+        aria-label="Shelf objects"
+        inert
+      >
         {items.map(([id, item, label]) => (
           <button key={id} data-action={id}>
             <strong>{item}</strong>
             <span>{label}</span>
+            <i className="trace" aria-hidden="true" />
+            <i className="trace tail" aria-hidden="true" />
             <svg width="1" height="1" aria-hidden="true">
-              <path className="trace" pathLength="1" fill="none" />
-              <g>
-                <circle className="bezel" r="6.5" />
-                <path
-                  className="spark"
-                  d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"
-                />
-                <circle className="target" r="17" />
-              </g>
+              <circle className="bezel" r="6.5" />
+              <path
+                className="spark"
+                d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"
+              />
+              <circle className="target" r="17" />
             </svg>
           </button>
         ))}

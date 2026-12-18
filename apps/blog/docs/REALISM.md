@@ -11,6 +11,7 @@ In a second terminal, run the following against the local preview only. These te
 cd apps/blog
 bun worker/check.ts 8894
 bun scripts/rooms.ts 8894 "$(mktemp -d)"
+bun scripts/explore.ts 8894
 ```
 
 Use a fresh preview data directory if the local game is over. Check reconnects, expired history and stale moves. The public chat keeps up to 50 messages for two hours. Chess retains its position between visits.
@@ -29,6 +30,12 @@ Use a fresh preview data directory if the local game is over. Check reconnects, 
 - Let the camera viewfinder reveal the next verified frame. Preload only that frame and preserve focus on return.
 - Give the plant a shared watering state with a daily limit. Test simultaneous visitors and provide a still pose for reduced motion.
 - Try a rain shadow on the wall at dusk. Stop drawing when hidden and compare idle GPU use before keeping it.
+
+## Explore motion check
+
+Open Explore after the shelf has settled. Repeat after moving the pointer across the shelf. Compare the first open and repeated opens at the same clock setting. Record a browser performance trace without screenshots. Check the number of layouts, paints and WebGL renders. The camera should stay still during pointer movement. The compass and labels should respond immediately. Check a desktop at 1440 × 900 and a phone at 375 × 667, where the shelf needs to fit between the labels.
+
+The Explore script checks the nine buttons and markers on a phone, including reopen, rotation, keyboard navigation, chess and reduced motion. It connects to local chess without moving a piece.
 
 ## Mac ideas for later
 

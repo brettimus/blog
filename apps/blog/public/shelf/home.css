@@ -278,7 +278,7 @@ html:has(#viewer[open]) {overflow:hidden}
   color: var(--shine);
   filter: drop-shadow(0 0 2px #c46b1b) drop-shadow(0 0 6px var(--glow));
 }
-#discover[aria-expanded=true] .needle {transform: rotate(45deg) scale(1.13)}
+#discover[aria-expanded=true] svg {transform:rotate(45deg) scale(1.07)}
 #discover[aria-expanded=true] circle:first-child {stroke-dasharray: 16 4.42}
 #explore[aria-busy] #discover {cursor:wait}
 #shelf-links {position:absolute;inset:0;pointer-events:auto}
@@ -301,17 +301,18 @@ html:has(#viewer[open]) {overflow:hidden}
 #shelf-links :is([data-edge=top],[data-edge=bottom]) {translate:-50% -50%;padding:0 3px}
 #shelf-links[data-layout=portrait] strong {font-size:clamp(13px,3.8vw,18px)}
 #shelf-links[data-layout=portrait] span {font-size:clamp(10px,2.85vw,12px);letter-spacing:.07em}
-#shelf-links svg {position:absolute;top:50%;left:0;overflow:visible;pointer-events:none}
-#shelf-links [data-edge=left] svg {left:100%}
-#shelf-links :is([data-edge=top],[data-edge=bottom]) svg {left:50%}
+#shelf-links :is(svg,.trace) {position:absolute;top:50%;left:0;overflow:visible;pointer-events:none}
+#shelf-links [data-edge=left] :is(svg,.trace) {left:100%}
+#shelf-links :is([data-edge=top],[data-edge=bottom]) :is(svg,.trace) {left:50%}
 #shelf-links .trace {
-  stroke:var(--trace);
-  stroke-width:1;
-  stroke-dasharray:1;
+  height:1px;
+  margin-top:-.5px;
+  transform-origin:left center;
+  background:var(--trace);
   opacity:.75;
-  filter:drop-shadow(0 1px 1px #fff9);
+  box-shadow:0 1px 1px #fff9;
 }
-[data-shelf=night] #shelf-links .trace {filter:drop-shadow(0 0 4px var(--glow))}
+[data-shelf=night] #shelf-links .trace {box-shadow:0 0 4px var(--glow)}
 #shelf-links .bezel {fill:#602e0ecc;stroke:#512b13;stroke-width:1}
 #shelf-links :is([data-action=gold],[data-action=portra],[data-action=cinestill]) :is(.bezel,.spark) {scale:.68}
 #shelf-links[data-layout=portrait] :is([data-action=gold],[data-action=portra],[data-action=cinestill]) :is(.bezel,.spark) {scale:.55}
@@ -330,13 +331,12 @@ html:has(#viewer[open]) {overflow:hidden}
 #shelf-links button:is(:hover,:focus-visible,:active) .target {stroke-opacity:1;fill:#ffd57614;filter:drop-shadow(0 0 7px var(--glow))}
 #shelf-links button:is(:hover,:focus-visible,:active) .trace {
   opacity:1;
-  stroke-width:1.6;
-  stroke:var(--shine);
-  filter:drop-shadow(0 0 3px #e58012);
+  background:var(--shine);
+  box-shadow:0 0 3px #e58012;
 }
 #shelf-links button:is(:hover,:focus-visible,:active) strong {
   text-shadow:0 0 7px #ffb155;
-  transform:scale(1.065);
+  scale:1.065;
 }
 /* A short landscape window or the WebGL fallback has no room for callouts. */
 #shelf-links[data-layout=index] {
@@ -361,30 +361,29 @@ html:has(#viewer[open]) {overflow:hidden}
 }
 #shelf-links[data-layout=index] strong {font-size:clamp(12px,3vw,18px)}
 #shelf-links[data-layout=index] span {font-size:10px;letter-spacing:.05em}
-#shelf-links[data-layout=index] svg {display:none}
+#shelf-links[data-layout=index] :is(svg,.trace) {display:none}
 #room:has(#shelf-links[data-layout=index]:not([inert])) :is(#discover,#time,nav .neon) {color:#fff7de;text-shadow:0 1px 1px #140b00}
 @media (prefers-reduced-motion:no-preference) {
-  #discover svg, #discover .needle {transition:transform 420ms cubic-bezier(.25,1.6,.4,1),filter .24s,color .24s}
-  #discover:hover:not([aria-expanded=true]) .needle {transform:rotate(-22deg)}
-  #discover:active svg {transform:scale(.88)}
-  #shelf-links .spark,#shelf-links .target {transition:transform .28s cubic-bezier(.2,1.5,.4,1),stroke-opacity .22s}
-  /* Delay the entrance only. Closing mid-draw fades from the current state. */
-  #shelf-links .trace {transition:stroke .18s,filter .18s,stroke-width .18s,stroke-dashoffset .41s ease-out var(--delay)}
-  #shelf-links g {transition:opacity .2s ease-out var(--delay)}
+  #discover svg {transition:transform .28s cubic-bezier(.25,1.45,.4,1)}
+  #discover:hover:not([aria-expanded=true]) svg {transform:rotate(-18deg)}
+  #discover:active svg {scale:.92}
+  #shelf-links .spark,#shelf-links .target {transition:transform .22s cubic-bezier(.2,1.5,.4,1),stroke-opacity .16s}
+  /* Lines grow from the star. Side labels finish with a short horizontal stroke. */
+  #shelf-links .trace {transition:transform .2s cubic-bezier(.18,.65,.36,1) var(--delay)}
+  #shelf-links .tail {transition:transform .09s ease-out calc(var(--delay) + 115ms)}
+  #shelf-links svg {transition:opacity .12s ease-out var(--delay)}
   #shelf-links :is(strong,span) {
-    --start:calc(var(--delay) + 150ms);
-    transition:transform .28s cubic-bezier(.2,1.5,.4,1),opacity .27s ease-out var(--start),translate .27s ease-out var(--start);
+    --start:calc(var(--delay) + 35ms);
+    transition:scale .16s ease-out,transform .18s ease-out var(--start),opacity .18s ease-out var(--start);
   }
-  #shelf-links span {--start:calc(var(--delay) + 195ms)}
-  #shelf-links[inert] {transition:opacity .15s,visibility 0s .15s}
-  #shelf-links[inert] .trace {stroke-dashoffset:1;transition:stroke-dashoffset .15s ease-in}
-  #shelf-links[inert] :is(g,strong,span) {opacity:0;transition:opacity .15s,translate .15s}
-  #shelf-links[inert] :is(strong,span) {translate:0 5px}
-  #shelf-links:not([inert]) g {animation:warm-light 290ms ease-out var(--delay)}
-  @keyframes warm-light {65%{filter:brightness(1.7)}}
+  #shelf-links span {--start:calc(var(--delay) + 65ms)}
+  #shelf-links[inert] {transition:opacity .12s,visibility 0s .12s}
+  #shelf-links[inert] .trace {transform:scaleX(0);transition:transform .12s ease-in}
+  #shelf-links[inert] :is(svg,strong,span) {opacity:0;transition:opacity .12s,transform .12s}
+  #shelf-links[inert] :is(strong,span) {transform:translateY(4px)}
 }
 @media (forced-colors:active) {
-  #shelf-links .trace {stroke:CanvasText}
+  #shelf-links .trace {background:CanvasText;forced-color-adjust:none}
   #shelf-links .spark {fill:CanvasText}
   #shelf-links .bezel {fill:Canvas}
 }
