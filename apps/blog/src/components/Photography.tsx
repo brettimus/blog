@@ -1110,21 +1110,54 @@ const shelfFilters: Album[] = [
   },
 ];
 
+const featured = new Set([
+  "selected",
+  "greece",
+  "amsterdam",
+  "ella",
+  "after-dark",
+]);
+
+function albumButton({ id, title }: Album) {
+  return (
+    <button
+      type="button"
+      key={id}
+      aria-controls={`album-${id}`}
+      aria-pressed={id === "selected"}
+    >
+      {title}
+    </button>
+  );
+}
+
 export default function Photography() {
   return (
     <section id="photography">
       <h2>Photographs</h2>
       <div className="albums" role="group" aria-label="Albums">
-        {albums.map(({ id, title }, i) => (
+        {albums.filter(({ id }) => featured.has(id)).map(albumButton)}
+        <div className="more-albums">
           <button
             type="button"
-            key={id}
-            aria-controls={`album-${id}`}
-            aria-pressed={i === 0}
+            aria-label="More albums"
+            aria-expanded="false"
+            aria-controls="other-albums"
           >
-            {title}
+            <span>More</span>
+            <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path
+                d="m1 1 5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+            </svg>
           </button>
-        ))}
+          <div id="other-albums" hidden>
+            {albums.filter(({ id }) => !featured.has(id)).map(albumButton)}
+          </div>
+        </div>
       </div>
       {[...albums, ...shelfFilters].map(({ id, title, rows }, i) => {
         const filter = i >= albums.length;

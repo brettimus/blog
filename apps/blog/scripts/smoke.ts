@@ -126,8 +126,22 @@ try {
   );
   await page.keyboard.press("Escape");
   assert(!(await viewer.isVisible()));
-  for (const album of await page.locator(".albums button").all()) {
+  const more = page.locator(".more-albums > button");
+  const extra = page.locator("#other-albums");
+  assert.equal(await page.locator(".albums > button").count(), 5);
+  assert(!(await extra.isVisible()));
+  await more.click();
+  await page.keyboard.press("Escape");
+  assert(!(await extra.isVisible()));
+  for (const album of await page
+    .locator(".albums button[aria-pressed]")
+    .all()) {
+    const secondary = !(await album.isVisible());
+    if (secondary) await more.click();
     await album.click();
+    assert(!(await extra.isVisible()));
+    if (secondary)
+      assert.equal(await more.textContent(), await album.textContent());
     const active = page.locator(".negatives:visible");
     assert.equal(
       await active.getAttribute("id"),

@@ -1,7 +1,38 @@
 const gallery = document.querySelector("#photography");
 const albums = [...gallery.querySelectorAll('[id^="album-"]')];
 const filters = [...gallery.querySelectorAll('[id^="filter-"]')];
-const buttons = [...gallery.querySelectorAll(".albums button")];
+// Keep the next-album sequence independent of which albums are featured.
+const buttons = albums.map((album) =>
+  gallery.querySelector(`button[aria-controls="${album.id}"]`),
+);
+const more = gallery.querySelector(".more-albums");
+const trigger = more.querySelector("button");
+const label = trigger.querySelector("span");
+const list = more.querySelector("#other-albums");
+function expand(open) {
+  list.hidden = !open;
+  trigger.setAttribute("aria-expanded", String(open));
+  const active = !open && list.querySelector('[aria-pressed="true"]');
+  label.textContent = active ? active.textContent : "More";
+  trigger.setAttribute(
+    "aria-label",
+    active ? active.textContent + ", more albums" : "More albums",
+  );
+  trigger.classList.toggle("current", !!active);
+}
+trigger.onclick = () => expand(list.hidden);
+document.addEventListener("click", (event) => {
+  if (!list.hidden && !more.contains(event.target)) expand(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !list.hidden) {
+    expand(false);
+    trigger.focus({ preventScroll: true });
+  }
+});
+function visibleButton(button) {
+  return list.contains(button) ? trigger : button;
+}
 function selectAlbum(album) {
   filters.forEach((item) => {
     item.hidden = item !== album;
@@ -10,11 +41,13 @@ function selectAlbum(album) {
     item.hidden = item !== album;
     buttons[i].setAttribute("aria-pressed", String(item === album));
   });
+  expand(false);
 }
 buttons.forEach(
   (button, i) =>
     (button.onclick = () => {
       selectAlbum(albums[i]);
+      if (list.contains(button)) trigger.focus({ preventScroll: true });
       history.replaceState(
         history.state,
         "",
@@ -25,7 +58,7 @@ buttons.forEach(
 albums.forEach((album, i) => {
   function goTo(index) {
     buttons[index].click();
-    buttons[index].focus({ preventScroll: true });
+    visibleButton(buttons[index]).focus({ preventScroll: true });
     gallery.scrollIntoView({ behavior: "instant" });
   }
   album.querySelector(".album-start").onclick = () => goTo(i);
