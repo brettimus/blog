@@ -185,12 +185,12 @@ footer .social-links a {font-family:inherit}
 @media(max-width:680px){
   .albums {display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:1.25rem}
   .albums button {font-size:clamp(.79rem,3.8vw,.88rem)}
-  #other-albums:not([hidden]) {column-gap:0}
-  #other-albums button {flex:0 0 25%}
-  #album-ella:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
-  #album-ella .photo-row {display:contents}
+  #other-albums:not([hidden]) {display:grid;grid-template-columns:repeat(4,1fr);column-gap:0}
+  #other-albums button {padding-inline:2px}
+  :is(#album-ella,#album-all):not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  :is(#album-ella,#album-all) .photo-row {display:contents}
   #album-ella .photo-row:first-child a:first-child,
-  #album-ella .album-turn {grid-column:1/-1}
+  :is(#album-ella,#album-all) .album-turn {grid-column:1/-1}
   .photo-row {flex-wrap:wrap;row-gap:26px}
   .photo-row:not(:has(>a:nth-child(3))) {flex-direction:column}
   .home .photo-row:not(:has(>a:nth-child(3))) a {flex-basis:auto}

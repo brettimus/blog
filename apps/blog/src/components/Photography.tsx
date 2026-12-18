@@ -870,7 +870,7 @@ const photos = {
 } as const;
 
 type Album = { id: string; title: string; rows: (keyof typeof photos)[][] };
-const albums: Album[] = [
+const curatedAlbums: Album[] = [
   {
     id: "selected",
     title: "Selected",
@@ -1107,6 +1107,23 @@ const shelfFilters: Album[] = [
       ["overlap", "bread"],
       ["path"],
     ],
+  },
+];
+
+// Keep the first appearance of each public frame, including filter-only photos.
+const frames = [
+  ...new Set(
+    [...curatedAlbums, ...shelfFilters].flatMap(({ rows }) => rows.flat()),
+  ),
+];
+const albums: Album[] = [
+  ...curatedAlbums,
+  {
+    id: "all",
+    title: "All",
+    rows: Array.from({ length: Math.ceil(frames.length / 3) }, (_, i) =>
+      frames.slice(i * 3, i * 3 + 3),
+    ),
   },
 ];
 

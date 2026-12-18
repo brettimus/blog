@@ -98,19 +98,26 @@ try {
   const gallery = page.locator("#photography a");
   const count = await page.locator("#album-selected a").count();
   assert(count > 0);
-  for (const link of await gallery.all()) {
-    for (const src of [
-      await link.getAttribute("href"),
-      await link.locator("img").getAttribute("src"),
-    ]) {
-      assert(src);
-      const response = await page.request.get(src);
-      assert(
-        response.ok() &&
-          response.headers()["content-type"]?.startsWith("image/"),
-        src,
-      );
-    }
+  const published = await page
+    .locator("#photography .negatives:not(#album-all) a")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const all = await page
+    .locator("#album-all a")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  assert.deepEqual(all, [...new Set(published)]);
+  const assets = await gallery.evaluateAll((links) =>
+    links.flatMap((link) => [
+      link.getAttribute("href"),
+      link.querySelector("img")?.getAttribute("src"),
+    ]),
+  );
+  for (const src of new Set(assets)) {
+    assert(src);
+    const response = await page.request.get(src);
+    assert(
+      response.ok() && response.headers()["content-type"]?.startsWith("image/"),
+      src,
+    );
   }
   await gallery.first().click();
   const viewer = page.getByRole("dialog");
@@ -129,6 +136,10 @@ try {
   const more = page.locator(".more-albums > button");
   const extra = page.locator("#other-albums");
   assert.equal(await page.locator(".albums > button").count(), 5);
+  assert.equal(
+    await extra.locator("button").last().getAttribute("aria-controls"),
+    "album-all",
+  );
   assert(!(await extra.isVisible()));
   await more.click();
   await page.keyboard.press("Escape");
