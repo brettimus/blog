@@ -377,13 +377,6 @@ const photos = {
     width: 940,
     height: 627,
   },
-  waterkant: {
-    title: "Waterkant",
-    stock: "Pentax 67 · Portra 800 · 2023",
-    alt: "Curved concrete decks over a crowded terrace at the water’s edge.",
-    width: 940,
-    height: 767,
-  },
   signs: {
     title: "Window shopping",
     stock: "CineStill 800T · 2023",
@@ -756,7 +749,7 @@ const photos = {
     height: 900,
   },
   winter: {
-    title: "Winter light",
+    title: "Love story",
     stock: "Pentax 67 · Portra 800 · 2022",
     alt: "Low sun warms the treetops along a quiet pond.",
     width: 734,
@@ -1047,8 +1040,8 @@ const shelfFilters: Album[] = [
     id: "pentax",
     title: "Pentax 67",
     rows: [
-      ["golden", "waterkant"],
-      ["field", "winter", "path"],
+      ["field", "winter"],
+      ["golden", "path"],
       ["swimmers", "sunset"],
     ],
   },
@@ -1082,12 +1075,12 @@ const shelfFilters: Album[] = [
     id: "portra",
     title: "Portra 800",
     rows: [
-      ["repair", "waterkant"],
+      ["field", "winter"],
+      ["repair"],
       ["knee", "paw"],
       ["black-cat", "ella"],
       ["giant", "kick"],
       ["prints", "train"],
-      ["field", "winter"],
     ],
   },
   {
