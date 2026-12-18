@@ -137,7 +137,7 @@ footer .social-links a {font-family:inherit}
 #room nav .neon:hover {text-decoration:none}
 #photography {padding:2rem 0 1rem}
 .albums {
-  display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(16px,3vw,34px);margin:-.75rem 0 1.65rem;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:54rem;margin:-.75rem auto 1.65rem;
 }
 .albums button {
   background:none;color:inherit;cursor:pointer;border:none;padding:0;min-height:44px;
@@ -178,6 +178,7 @@ footer .social-links a {font-family:inherit}
   .albums button {font-size:.88rem}
   #album-ella:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
   #album-ella .photo-row {display:contents}
+  #album-ella .photo-row:first-child a:first-child,
   #album-ella .album-turn {grid-column:1/-1}
   .photo-row {flex-wrap:wrap;row-gap:26px}
   .photo-row:not(:has(>a:nth-child(3))) {flex-direction:column}

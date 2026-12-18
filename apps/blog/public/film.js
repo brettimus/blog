@@ -60,7 +60,8 @@ document.addEventListener("boots:photos", (event) => {
 function fromHash() {
   const filter = filters.find((item) => "#" + item.id === location.hash);
   if (filter) return showFilter(filter);
-  const match = albums.find((album) => "#" + album.id === location.hash);
+  const hash = location.hash === "#album-roll-ends" ? "#album-serendipity" : location.hash;
+  const match = albums.find((album) => "#" + album.id === hash);
   if (match || location.hash === "#photography")
     selectAlbum(match || albums[0]);
   if (match) gallery.scrollIntoView({ behavior: "instant" });
