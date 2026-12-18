@@ -434,7 +434,7 @@ const photos = {
     height: 629,
   },
   ruins: {
-    title: "Among the stones",
+    title: "Wisdom",
     stock: "S2 · Athens · 2023",
     alt: "A long-haired tabby sits beside weathered stone blocks.",
     width: 940,
@@ -917,7 +917,7 @@ const photos = {
     height: 623,
   },
   palm: {
-    title: "Lone palm",
+    title: "Cool haircut",
     stock: "S2 · 2023",
     alt: "A palm tree stands against a pale horizon.",
     width: 940,
@@ -945,7 +945,7 @@ const photos = {
     height: 623,
   },
   weathered: {
-    title: "Weathered doors",
+    title: "Cozy corner",
     stock: "S2 · 2023",
     alt: "Faded shutters and peeling paint in a courtyard.",
     width: 940,
