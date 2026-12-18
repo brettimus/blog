@@ -21,7 +21,7 @@ const photos = {
     height: 900,
   },
   shutters: {
-    title: "Amorgos",
+    title: "Ikaria",
     stock: "S2 · 2023",
     alt: "Faded blue paint peels from wooden shutters.",
     width: 550,
