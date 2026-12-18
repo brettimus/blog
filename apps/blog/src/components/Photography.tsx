@@ -345,7 +345,7 @@ const photos = {
   canal: {
     title: "Museumplein ice",
     stock: "LomoChrome Turquoise · 2023",
-    alt: "A turquoise bridge and its lights reflect in black water.",
+    alt: "A turquoise bridge and its lights reflect on the ice at Museumplein.",
     width: 940,
     height: 623,
   },
@@ -576,7 +576,7 @@ const photos = {
   giant: {
     title: "Giant Camera",
     stock: "S2 · Portra 800 · 2023",
-    alt: "A curved seawall leads to the Giant Camera building beside the ocean.",
+    alt: "A path leads to the Giant Camera building beside the ocean.",
     width: 597,
     height: 900,
   },
@@ -625,7 +625,7 @@ const photos = {
   kick: {
     title: "One lazy kick",
     stock: "M6 · Portra 800 · 2023",
-    alt: "A knitted sloth dangles one leg over a red box.",
+    alt: "A knitted sloth dangles one leg over a red speaker.",
     width: 597,
     height: 900,
   },
@@ -646,7 +646,7 @@ const photos = {
   reflection: {
     title: "Reflections",
     stock: "M6 · Kodak Gold 200 · Sevilla · 2022",
-    alt: "The roof of a pavilion repeats in the still water below it.",
+    alt: "A tiled roof and a row of palms reflect in a garden pool.",
     width: 940,
     height: 752,
   },
@@ -667,7 +667,7 @@ const photos = {
   vines: {
     title: "Green thoughts",
     stock: "M6 · Lomo 400 · Sevilla · 2022",
-    alt: "A cyclist passes a green wall dotted with red flowers.",
+    alt: "A person sits beside a bicycle under a wall of red flowers.",
     width: 940,
     height: 627,
   },
@@ -737,21 +737,21 @@ const photos = {
   garden: {
     title: "New Year’s reflection",
     stock: "M6 · Kodak Gold 200 · Sevilla · 2022",
-    alt: "Slender palm trees and two people reflect in a pool.",
+    alt: "Two figures stand beside a pool beneath slender palm trees.",
     width: 506,
     height: 900,
   },
   buskers: {
     title: "Busking",
     stock: "M6 · Metropolis · Sevilla · 2022",
-    alt: "A crowd gathers around street performers under bright lights.",
+    alt: "A cluster of foil balloons floats above a crowd on a brightly lit street.",
     width: 940,
     height: 529,
   },
   redhead: {
     title: "Redhead",
     stock: "M6 · Sevilla · 2022",
-    alt: "A bright red wig echoes a circle on a glass door.",
+    alt: "A red decal on a glass door covers a shopper’s face.",
     width: 721,
     height: 900,
   },
@@ -835,7 +835,7 @@ const photos = {
   liftoff: {
     title: "Liftoff",
     stock: "M6 · Portra 400 · Amsterdam · 2022",
-    alt: "Two gulls skim past a bicycle handlebar over dark water.",
+    alt: "Two gulls fly past a bicycle handlebar over a paved path.",
     width: 940,
     height: 626,
   },
@@ -885,7 +885,8 @@ const albums: Album[] = [
       ["monachil", "umbrellas", "payphones"],
       ["shutters", "steps"],
       ["repair", "willows"],
-      ["velvia", "flare", "fallow"],
+      ["velvia", "flare"],
+      ["fallow"],
       ["giant", "lighthouse"],
       ["swimmers"],
       ["green-dots", "lights"],
