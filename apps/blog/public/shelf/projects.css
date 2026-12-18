@@ -115,91 +115,6 @@ article[data-kind="film"] .project-surface {
   border-radius: 50%;
 }
 
-/* Subtle left spine crease for 7-inch record sleeve */
-article[data-kind="band"] .project-surface {
-  padding: 46px 14px 20px 20px;
-  border-radius: 2px 4px 4px 2px;
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--ink) 5%, transparent) 0 8px,
-      color-mix(in srgb, var(--ink) 13%, transparent) 8px 9px,
-      rgba(255, 255, 255, 0.22) 9px 10px,
-      transparent 10px
-    ),
-    var(--print);
-}
-
-[data-shelf="night"] article[data-kind="band"] .project-surface {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.22) 0 8px,
-      rgba(0, 0, 0, 0.45) 8px 9px,
-      rgba(255, 245, 230, 0.08) 9px 10px,
-      transparent 10px
-    ),
-    var(--print);
-}
-
-/* Peeking 7-inch vinyl record behind the sleeve */
-.project-vinyl {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  right: -66px;
-  width: 78%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  transform: translateY(-52%) rotate(0deg);
-  background:
-    radial-gradient(circle at center, transparent 0 34%, rgba(255, 255, 255, 0.08) 34.4% 35%, transparent 35.4%),
-    repeating-radial-gradient(
-      circle at center,
-      #1a1c20 0 2px,
-      #272b32 2px 3.5px,
-      #15171b 3.5px 5.5px
-    );
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 10px 22px -8px rgba(0, 0, 0, 0.45);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: auto;
-}
-
-[data-shelf="night"] .project-vinyl {
-  background:
-    radial-gradient(circle at center, transparent 0 34%, rgba(255, 246, 232, 0.12) 34.4% 35%, transparent 35.4%),
-    repeating-radial-gradient(
-      circle at center,
-      #202329 0 2px,
-      #30353e 2px 3.5px,
-      #181b20 3.5px 5.5px
-    );
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 246, 232, 0.24),
-    0 12px 26px -6px rgba(0, 0, 0, 0.72);
-}
-
-.project-vinyl::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 28deg,
-    transparent 0 24deg,
-    rgba(255, 255, 255, 0.13) 42deg,
-    transparent 62deg 204deg,
-    rgba(255, 255, 255, 0.1) 222deg,
-    transparent 245deg 360deg
-  );
-}
-
-.prints a.project-card:is(:hover, :focus-visible) .project-vinyl {
-  transform: translate(18px, -52%) rotate(18deg);
-}
-
 /* Artwork frame */
 .project-frame {
   position: relative;
@@ -289,27 +204,16 @@ article[data-kind="band"] .project-surface {
   outline-offset: 3px;
 }
 
-/* Keep vinyl peek tucked inside viewport margins on tablet & mobile while keeping card widths aligned */
 @media (max-width: 1050px) {
   .prints {margin-inline: 8px 36px}
-  .project-vinyl {right:-36px;width:72%}
-  .prints a.project-card:is(:hover, :focus-visible) .project-vinyl {
-    transform: translate(6px, -52%) rotate(10deg);
-  }
 }
 
 @media (max-width: 680px) {
   .prints {grid-template-columns: 1fr;gap: 1.75rem;margin:0}
-  article[data-kind="band"] .project-surface {padding-top:14px}
-  .project-vinyl {right:-4vw;width:66%}
-  .prints a.project-card:is(:hover, :focus-visible) .project-vinyl {
-    transform: translate(2px, -52%) rotate(8deg);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .project-surface,
-  .project-vinyl,
   .project-arrow {
     transition: none;
   }
@@ -317,10 +221,6 @@ article[data-kind="band"] .project-surface {
   .prints a.project-card:is(:hover, :focus-visible) .project-surface,
   .prints a.project-card:is(:hover, :focus-visible) .project-arrow {
     transform: none;
-  }
-
-  .prints a.project-card:is(:hover, :focus-visible) .project-vinyl {
-    transform: translateY(-52%) rotate(0deg);
   }
 }
 
@@ -382,4 +282,133 @@ article[data-kind="band"] .project-surface {
   [data-kind="game"] .project-frame {flex:auto;border-radius:5px 5px 0 0}
   [data-kind="game"] .project-frame img {height:auto}
   [data-kind="game"] .project-body {padding:1rem;border-radius:0 0 5px 5px}
+}
+
+/* Aegean Blues. A 12-inch disc in a slightly larger paper jacket. */
+.project-lp {
+  width: 100%;
+  min-width: 0;
+}
+
+.record {
+  /* Match the film artwork height, including the peg bar above the 16:9 frame. */
+  --sleeve: calc(56.25% + 28px);
+  --pull: 16%;
+  position: relative;
+  isolation: isolate;
+}
+
+@media (max-width: 680px) {
+  .record {
+    --sleeve: 63%;
+    --pull: 12%;
+    margin-inline: 2%;
+  }
+}
+
+.record-jacket {
+  position: relative;
+  width: var(--sleeve);
+  aspect-ratio: 1;
+  background: #19304b;
+  border-radius: 2px;
+  box-shadow:
+    -1px 1px #685d50, 0 2px #e0caaa, 0 3px #363035,
+    3px 5px 5px -2px #0f1018a3, 5px 14px 22px -7px #12101a63;
+}
+
+.record-jacket img {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.record-jacket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, #0003, #fff4 0.6%, #0003 1.6%, #ffffff12 2.2%,
+      transparent 4%, transparent 98%, #100c1970 100%),
+    linear-gradient(130deg, #fff1, transparent 50%);
+  box-shadow: inset 0 1px 1px #fffa, inset 0 -2px 2px #10071957;
+}
+
+.record-disc {
+  position: absolute;
+  width: calc(var(--sleeve) * .968);
+  aspect-ratio: 1;
+  top: 1.6%;
+  left: calc(var(--sleeve) * .575);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 68.5%, #050609 69%, #242933 69.6%, #090a0d 70%),
+    conic-gradient(from 6deg,
+      #05060a, #12151b 22deg, #343941 40deg, #686e79 54deg,
+      #34383e 60deg, #4a4b4d 63deg, #1d2027 70deg, #101117 79deg, #07080b 96deg,
+      #090a0e 119deg, #202124 134deg, #393a3b 145deg, #16191e 151deg,
+      #07070b 172deg, #0c0e12 200deg, #4f5259 232deg, #14141c 262deg, #05060a);
+  box-shadow:
+    inset 0 0 0 1px #fff3, 0 2px #101015,
+    1px 3px 3px #120e1555, 3px 10px 16px -6px #120e155c;
+}
+
+.record-disc::before, .record-disc::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+}
+
+/* Track bands and grooves under a fixed reflection. Only the paper label turns. */
+.record-disc::before {
+  inset: 1.6%;
+  background:
+    radial-gradient(circle, #0b0b0f 24%, #18191c 24.5%, #08090d80 25% 28%,
+      #050509bd 28.3% 29%, #ffffff29 29.3%, transparent 29.6% 40%,
+      #000b 40.3% 41%, #fff2 41.3%, transparent 41.6% 51%,
+      #000b 51.3% 52%, #fff2 52.3%, transparent 52.6% 61%,
+      #000b 61.2% 62%, #fff2 62.3%, transparent 62.6%),
+    repeating-radial-gradient(circle, #08091138, #ffffff10 .6px, #0004 1.1px, #0001 1.75px);
+}
+
+.record-disc::after {
+  inset: 33.3%;
+  background:
+    radial-gradient(circle, var(--plaster) 2.8%, #0c0c11 3.8% 4.7%, transparent 5.7%),
+    url(/projects/vista-label.svg) center/cover;
+  box-shadow: 0 0 0 2px #07070b, 0 0 0 3px #ffffff18, inset 0 0 5px #34140255;
+  transform: rotate(-15deg);
+}
+
+.record-imprint {
+  margin-left: auto;
+  align-self: center;
+  font: 500 10px var(--type);
+  letter-spacing: .11em;
+  opacity: .76;
+}
+
+.project-lp .project-body {
+  padding-inline: 1%;
+  text-wrap: balance;
+}
+
+[data-shelf="night"] .record {
+  filter: brightness(.88) drop-shadow(0 8px 8px #0005);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record-disc, .record-disc::after, .record-jacket {
+    transition: transform 480ms cubic-bezier(.22, .74, .18, 1);
+  }
+  .project-card:is(:hover, :focus-visible) .record-disc {
+    transform: translateX(var(--pull));
+  }
+  .project-card:is(:hover, :focus-visible) .record-disc::after {
+    transform: rotate(4deg);
+  }
+  .project-card:is(:hover, :focus-visible) .record-jacket {
+    transform: translate(-5px, -2px) rotate(-1deg);
+  }
 }

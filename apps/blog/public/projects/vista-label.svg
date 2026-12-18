@@ -1,0 +1,24 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="#102f57" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">
+  <defs>
+    <clipPath id="paper"><circle cx="100" cy="100" r="100"/></clipPath>
+    <path id="rim" d="M 11 100 A 89 89 0 0 0 189 100"/>
+    <path id="sea" d="M-5 72 Q8 64 21 72 T47 72 T73 72 T99 72 T125 72 T151 72 T177 72 T203 72" fill="none" stroke="#154d86" stroke-width="4"/>
+  </defs>
+  <g clip-path="url(#paper)">
+    <circle cx="100" cy="100" r="100" fill="#fbe8bf"/>
+    <circle cx="100" cy="76" r="47" fill="#ed6e37"/>
+    <path fill="#fbe8bf" d="M0 68h200v72H0zM98 64H75l23-30zm5-25 16 25h-16z"/>
+    <use href="#sea"/><use href="#sea" y="7"/>
+    <circle cx="100" cy="100" r="97" fill="none" stroke="#17385b" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="82" fill="none" stroke="#422402" stroke-width="1" opacity=".24"/>
+    <g font-weight="bold">
+      <text x="50" y="102" font-size="12">33 ⅓</text>
+      <text x="50" y="112" font-size="7" letter-spacing="1">STEREO</text>
+      <text x="152" y="111" font-size="26">A</text>
+      <text x="100" y="135" font-size="14" letter-spacing="1.3">VISTA BOYZ</text>
+      <text x="100" y="149" font-family="Georgia,serif" font-size="9" letter-spacing="1.2">AEGEAN BLUES</text>
+      <text x="100" y="165" font-size="7" letter-spacing="1">VBZ-001</text>
+    </g>
+    <text font-size="7" letter-spacing="1.6"><textPath href="#rim" startOffset="50%">VISTA BOYZ  •  MYKONOS  •  LONG PLAYING</textPath></text>
+  </g>
+</svg>

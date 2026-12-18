@@ -24,7 +24,7 @@ const projects: {
   {
     title: "Vista Boyz",
     url: "https://vistaboyz.party/",
-    image: "vista.jpg",
+    image: "aegean-blues.webp",
     kind: "band",
     description: "a real website for a fictional band.",
   },
@@ -92,10 +92,13 @@ export default function Home({ posts }: { posts: Post[] }) {
                 <article key={project.url} data-kind={project.kind}>
                   <a className="project-card" href={project.url}>
                     <div className="project-stage">
-                      {project.kind === "band" && (
-                        <div className="project-vinyl" aria-hidden="true" />
-                      )}
-                      <div className="project-surface">
+                      <div
+                        className={
+                          project.kind === "band"
+                            ? "project-lp"
+                            : "project-surface"
+                        }
+                      >
                         {project.kind === "film" && (
                           <div className="project-pegbar" aria-hidden="true">
                             <span className="peg peg-slot" />
@@ -103,12 +106,35 @@ export default function Home({ posts }: { posts: Post[] }) {
                             <span className="peg peg-slot" />
                           </div>
                         )}
-                        <div className="project-frame">
-                          <img src={"/projects/" + project.image} alt="" />
-                        </div>
+                        {project.kind === "band" ? (
+                          <div className="record">
+                            <span className="record-disc" aria-hidden="true" />
+                            <div className="record-jacket">
+                              <img
+                                src={"/projects/" + project.image}
+                                width="1000"
+                                height="1000"
+                                loading="lazy"
+                                alt="Aegean Blues album cover"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="project-frame">
+                            <img src={"/projects/" + project.image} alt="" />
+                          </div>
+                        )}
                         <div className="project-body">
                           <h3>
                             <span>{project.title}</span>
+                            {project.kind === "band" && (
+                              <span
+                                className="record-imprint"
+                                aria-hidden="true"
+                              >
+                                VBZ-001 · STEREO
+                              </span>
+                            )}
                             <span className="project-arrow" aria-hidden="true">
                               ↗
                             </span>
