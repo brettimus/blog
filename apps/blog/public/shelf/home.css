@@ -265,6 +265,7 @@ html:has(#viewer[open]) {overflow:hidden}
 }
 #explore button:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
 #discover {
+  --halo: drop-shadow(0 0 2px #c46b1b) drop-shadow(0 0 6px var(--glow));
   position: absolute;
   bottom: 3%;
   left: 3%;
@@ -274,9 +275,15 @@ html:has(#viewer[open]) {overflow:hidden}
 }
 #discover svg {filter: drop-shadow(0 1px 1px #fff9)}
 [data-shelf="night"] #discover svg,
-#discover:is(:hover,:focus-visible,[aria-expanded=true]) svg {
+#discover:is(:focus-visible,[aria-expanded=true]) svg {
   color: var(--shine);
-  filter: drop-shadow(0 0 2px #c46b1b) drop-shadow(0 0 6px var(--glow));
+  filter: var(--halo);
+}
+@media (hover:hover) {
+  #discover:hover svg {color:var(--shine);filter:var(--halo)}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #discover:hover:not([aria-expanded=true]) svg {transform:rotate(-18deg)}
 }
 #discover[aria-expanded=true] svg {transform:rotate(45deg) scale(1.07)}
 #discover[aria-expanded=true] circle:first-child {stroke-dasharray: 16 4.42}
@@ -365,7 +372,6 @@ html:has(#viewer[open]) {overflow:hidden}
 #room:has(#shelf-links[data-layout=index]:not([inert])) :is(#discover,#time,nav .neon) {color:#fff7de;text-shadow:0 1px 1px #140b00}
 @media (prefers-reduced-motion:no-preference) {
   #discover svg {transition:transform .28s cubic-bezier(.25,1.45,.4,1)}
-  #discover:hover:not([aria-expanded=true]) svg {transform:rotate(-18deg)}
   #discover:active svg {scale:.92}
   #shelf-links .spark,#shelf-links .target {transition:transform .22s cubic-bezier(.2,1.5,.4,1),stroke-opacity .16s}
   /* Lines grow from the star. Side labels finish with a short horizontal stroke. */

@@ -89,6 +89,14 @@ try {
   await page.setViewportSize(portrait);
   await check("portrait");
   await trigger.tap();
+  // A tap can leave :hover active on a touchscreen. The compass must reset.
+  await page.waitForFunction(() => {
+    const compass = document.querySelector("#discover svg")!;
+    const canvas = document.querySelector<HTMLCanvasElement>("#room canvas")!;
+    return (
+      getComputedStyle(compass).transform === "none" && !canvas.style.scale
+    );
+  });
 
   // Pick chess before the phone's zoom finishes. Escape during the transition.
   await trigger.tap();
@@ -97,6 +105,10 @@ try {
   await page.keyboard.press("Escape");
   await page.locator("#chess").waitFor({ state: "detached" });
   assert.equal(await page.locator("#room[data-playing]").count(), 0);
+  assert.equal(
+    await page.locator("#room canvas").evaluate((el) => el.style.scale),
+    "",
+  );
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await trigger.tap();

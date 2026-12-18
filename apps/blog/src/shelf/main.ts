@@ -116,6 +116,8 @@ async function start() {
   // Stop drawing while the live panel obscures the scene.
   const axis = new T.Vector3(0, 43, 15);
   const rest = axis.clone();
+  let visibleZoom = 1;
+  let resized = true;
   let approach:
     | {
         start: number;
@@ -141,7 +143,7 @@ async function start() {
         duration,
         from: axis.clone(),
         to,
-        zoom: camera.zoom,
+        zoom: visibleZoom,
         dest,
         done: resolve,
       };
@@ -176,28 +178,51 @@ async function start() {
       if (Math.abs(o.position.z - dest) > 0.02) moving = true;
       else o.position.z = dest;
     }
+    let redraw = true;
     if (approach) {
       const t = reduced.matches
         ? 1
         : T.MathUtils.clamp((now - approach.start) / approach.duration, 0, 1);
-      const mix = t * t * (3 - 2 * t);
+      const fitting =
+        approach.from.equals(rest) &&
+        approach.to === rest &&
+        approach.zoom <= 1;
+      const mix = fitting ? 1 - (1 - t) ** 3 : t * t * (3 - 2 * t);
       // Interpolate inverse magnification so the point of interest travels
       // directly to the centre without first swinging towards the edge.
       const weight =
         (mix * approach.zoom) /
         ((1 - mix) * approach.dest + mix * approach.zoom);
       axis.lerpVectors(approach.from, approach.to, mix);
-      camera.zoom = T.MathUtils.lerp(approach.zoom, approach.dest, weight);
-      camera.updateProjectionMatrix();
+      visibleZoom = T.MathUtils.lerp(approach.zoom, approach.dest, weight);
+      // On a compact screen, render the widest view once and animate its
+      // crop. The canvas always covers the wall. A reversal starts at the
+      // current visible scale, even before the first animation finishes.
+      const zoom =
+        fitting && t < 1 ? Math.min(approach.zoom, approach.dest) : visibleZoom;
+      canvas.style.scale =
+        zoom === visibleZoom ? "" : String(visibleZoom / zoom);
+      redraw =
+        !fitting ||
+        resized ||
+        renderer.shadowMap.needsUpdate ||
+        camera.zoom !== zoom;
+      if (camera.zoom !== zoom) {
+        camera.zoom = zoom;
+        camera.updateProjectionMatrix();
+      }
       if (approach.dest > 1 && t >= 0.68) approach.done();
       if (t === 1) {
         approach.done();
         approach = undefined;
       } else moving = true;
     }
-    camera.position.set(axis.x, axis.y + 1, 335);
-    camera.lookAt(axis);
-    renderer.render(scene, camera);
+    if (redraw) {
+      camera.position.set(axis.x, axis.y + 1, 335);
+      camera.lookAt(axis);
+      renderer.render(scene, camera);
+      resized = false;
+    }
     if (active && !hint.hidden) positionHint();
     if (moving) schedule();
   }
@@ -224,6 +249,7 @@ async function start() {
     overview.fov = camera.fov;
     overview.updateProjectionMatrix();
     menu.map.layout(w, h);
+    resized = true;
     schedule();
   }
   const slider = room.querySelector("input")!,
@@ -472,7 +498,7 @@ async function start() {
     room.classList.add("ready");
     menu.map.connect(
       (id) => markers[id].clone().project(overview),
-      (zoom) => travel(rest, zoom, 230),
+      (zoom) => travel(rest, zoom, 180),
     );
     menu.map.layout(canvas.clientWidth, canvas.clientHeight);
     el("clock").hidden = false;
