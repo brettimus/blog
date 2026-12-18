@@ -5,7 +5,8 @@
 }
 
 .prints {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='137' height='137'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h137v137H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A single pre-rendered noise tile shared by the paper and the console. */
+  --grain: url(/projects/grain.webp);
   --sleeve: calc(56.25% + 28px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -32,6 +33,12 @@
 .prints a.project-card:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 6px;
+}
+
+/* Scrolling can move each object under a stationary pointer. Keep the
+   textured surfaces separate so a hover does not repaint the whole row. */
+.flipbook-pad, .record, .bl-shell {
+  will-change: transform;
 }
 
 /* Typography & metadata */
@@ -345,8 +352,10 @@
   .flipbook-pad, .flipbook-leaf {transition: transform .36s cubic-bezier(.22,.74,.18,1)}
   .project-card:is(:hover, :focus-visible) .flipbook-pad {transform: translateY(-3px) rotate(-.4deg)}
   .project-card:is(:hover, :focus-visible) .flipbook-leaf:nth-child(3) {transform: translateY(-3%) rotate(-1.4deg)}
-  .project-card:is(:hover, :focus-visible) .flipbook-action img {animation: flipbook-walk 1s steps(12) 3}
-  .project-card:is(:hover, :focus-visible) .flipbook-folio svg {animation: flipbook-count 1s steps(12) 3}
+  .project-card:is(:hover, :focus-visible) :is(.flipbook-action img, .flipbook-folio svg) {
+    animation: flipbook-walk 1s steps(12) infinite;
+  }
+  .project-card:is(:hover, :focus-visible) .flipbook-folio svg {animation-name: flipbook-count}
   @keyframes flipbook-walk {to {transform:translateX(-100%)}}
   @keyframes flipbook-count {to {transform:translateY(-100%)}}
 }

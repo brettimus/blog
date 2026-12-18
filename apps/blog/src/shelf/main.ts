@@ -76,6 +76,8 @@ async function start() {
     ]);
   await nextFrame();
   await finishWood(model, contacts);
+  // Give the browser time for input and scrolling between groups of props.
+  await nextFrame();
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(26, 1, 120, 600);
   scene.background = new T.Color("#ead7b9");
@@ -89,14 +91,15 @@ async function start() {
     document.querySelectorAll<HTMLAnchorElement>(".post-link"),
   );
   const row = place(
-    books(links.map((a) => a.querySelector(".post-title")!.textContent!)),
+    await books(links.map((a) => a.querySelector(".post-title")!.textContent!)),
     -8,
     40,
     17,
   );
 
   row.scale.x = 0.8;
-  const top = place(games(art), 0, 80, 18);
+  await nextFrame();
+  const top = place(await games(art), 0, 80, 18);
 
   await nextFrame();
   medium.scale.setScalar(1.02);
@@ -107,6 +110,7 @@ async function start() {
   rollei.rotation.y = 0.08;
   const mushroom = place(lamp(), -39, 0, 18);
   place(haasBook(haas), -6, 0, 6).rotation.y = 0.08;
+  await nextFrame();
   const m6 = leica();
   // Match the M6 body width (13.86 cm), keeping the lens circular.
   m6.scale.setScalar(13.86 / 15.8);
@@ -485,7 +489,10 @@ async function start() {
       );
     }
   }
-  canvas.onpointermove = pick;
+  canvas.onpointermove = (event) => {
+    // A swipe is for scrolling. Taps still use the click handler below.
+    if (event.pointerType !== "touch") pick(event);
+  };
   canvas.onpointerleave = () => {
     setHover();
     canvas.style.cursor = "";

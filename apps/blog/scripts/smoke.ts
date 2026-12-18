@@ -107,6 +107,30 @@ try {
       }),
     );
   assert.deepEqual(frames, [12, 12]);
+  // Seek past the old three-loop cutoff and across a page-number reset.
+  const film = projects.locator('[data-kind="film"] .project-card');
+  await film.hover();
+  const pages = await film
+    .locator(".flipbook-action img, .flipbook-folio svg")
+    .evaluateAll((strips) =>
+      strips.map((strip) => {
+        const animation = strip.getAnimations()[0];
+        animation.pause();
+        const vertical = strip instanceof SVGElement;
+        const frame = parseFloat(
+          getComputedStyle(strip.parentElement!)[vertical ? "height" : "width"],
+        );
+        return [3540, 3960, 4040].map((time) => {
+          animation.currentTime = time;
+          const matrix = new DOMMatrix(getComputedStyle(strip).transform);
+          return 1 - Math.round((vertical ? matrix.f : matrix.e) / frame);
+        });
+      }),
+    );
+  assert.deepEqual(pages, [
+    [7, 12, 1],
+    [7, 12, 1],
+  ]);
   // The head script must retire the loader even if shelf.js never runs.
   await loading
     .locator("#room .loading")

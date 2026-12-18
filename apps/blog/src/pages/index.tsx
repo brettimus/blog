@@ -18,13 +18,11 @@ const projects: {
   writeupId?: string;
 }[] = [
   {
-    title: "The Stick and the Leg",
+    title: "Stick",
     url: "https://stick.boots.lol/",
     art: <Flipbook />,
     kind: "film",
-    imprint: "B&W · 24 FPS",
-    description:
-      "a short film about a dog with a stick and a man with one leg.",
+    description: "a short animation about a dog and a stick figure.",
   },
   {
     title: "Vista Boyz",

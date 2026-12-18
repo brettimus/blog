@@ -53,7 +53,9 @@ See the [design system](docs/DESIGN_SYSTEM.md) and [migration report](docs/MIGRA
 
 The project links in `src/pages/index.tsx` work without JavaScript. Hover or use Tab to preview the objects. The animations in `public/shelf/projects.css` respect reduced motion.
 
-The flipbook uses one second of *The Stick and the Leg* starting at 00:09. The WebP strip contains twelve 448 × 336 crops from the 24 fps release. Keep its frame count in sync with the handwritten numbers in `Flipbook.tsx`. To compare two more concepts, open [Film alternatives](docs/Film-Alternatives.html) locally. Switch between Super 8 and Clapperboard, then tap the artwork to replay it.
+The *Stick* card loops one second of *The Stick and the Leg* starting at 00:09. The WebP strip contains twelve 448 × 336 crops. Keep its frame count in sync with the handwritten numbers in `Flipbook.tsx`. To compare two more concepts, open [Film alternatives](docs/Film-Alternatives.html) locally. Switch between Super 8 and Clapperboard, then tap the artwork to replay it.
+
+The flipbook, record and handheld each use a separate drawing layer. The paper and plastic share a small texture in `public/projects/grain.webp`. To check scrolling in WebKit, leave the pointer still over the left column. Scroll slowly in both directions so the pointer crosses each card. Repeat over the record and check keyboard focus with Tab.
 
 The handheld shows a scene assembled from the blops village tiles, a pink character and the player sprite. The CSS moves the player separately from the village.
 

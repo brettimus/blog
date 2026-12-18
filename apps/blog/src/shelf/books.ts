@@ -82,12 +82,20 @@ const editions: [string, string, number, number][] = [
   ["EXPANDING UNIVERSE", "#182437", 30, 3.6],
 ];
 
-export function books(titles: string[]) {
+export async function books(titles: string[]) {
   const row = new T.Group();
   const width = editions.reduce((n, e) => n + e[3], 0);
   let left = -width / 2,
     index = 0;
-  editions.forEach(([label, color, h, w], i) => {
+  // Printing each spine reads pixels back from its canvas. Batch this work
+  // so a scroll during startup does not have to wait for the full bookcase.
+  let deadline = performance.now() + 12;
+  for (const [i, [title, color, h, w]] of editions.entries()) {
+    if (performance.now() >= deadline) {
+      await new Promise(requestAnimationFrame);
+      deadline = performance.now() + 12;
+    }
+    let label = title;
     const book = new T.Group();
     const link = !label && !!titles[index];
     if (link) {
@@ -253,7 +261,7 @@ export function books(titles: string[]) {
       jacket.material.bumpScale = 0.035;
       jacket.material.roughness = 0.74;
     }
-  });
+  }
   for (const side of [-1, 1]) {
     const end = bookend(side);
     end.scale.x = side;
@@ -496,7 +504,7 @@ function game(
   face(box, art, w - 0.26, h - 0.75, 0, h / 2 + 0.25, 11.5);
 }
 
-export function games(image: HTMLImageElement) {
+export async function games(image: HTMLImageElement) {
   const row = new T.Group();
   // Aged ABS case with a recessed, curved phosphor display.
   const mac = new T.Group();
@@ -619,6 +627,7 @@ export function games(image: HTMLImageElement) {
     }
   });
   face(mac, vents, 13, 1.3, 0, 1.13, 7);
+  await new Promise(requestAnimationFrame);
   game(image, row, "EVOLUTION: CLIMATE", "#318899", 2, 33, 8, -7, 0, 0.026);
   game(image, row, "DOMINION", "#7c9164", 1, 30, 7.4, -8.4, 8, -0.055);
   game(image, row, "CATAN", "#821f11", 0, 29.6, 7.8, -7, 15.4, 0.065);
@@ -689,6 +698,7 @@ export function games(image: HTMLImageElement) {
     c.fillText("GAMES", 50, 100);
   });
   face(cards, sleeve, 15.55, 3.16, 0, 2.075, 5.4);
+  await new Promise(requestAnimationFrame);
   const board = new T.Group();
   row.add(board);
   board.name = "chess";
